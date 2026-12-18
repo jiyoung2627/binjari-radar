@@ -45,15 +45,16 @@ export default function Home() {
       <section className="hero-band">
         <div className="hero-top">
           <h1>
-            창업하려는 업종,
-            <br />
+            <span>창업하려는 업종,</span>
             <span className="nw">AI는 이미 1등을 정했을까요?</span>
           </h1>
           <div className="hero-lead">
+            <p>요즘 손님들은 가게를 AI에게 추천받아요.</p>
             <p>
-              요즘 손님들은 가게를 AI에게 추천받아요. 빈자리 레이더는 ChatGPT·네이버·Gemini 등 AI 6곳의 실제 답변으로, 업종마다
-              1등 브랜드가 얼마나 자주 추천되는지 보여줘요. 1등도 드물게 추천되는 업종일수록 새 가게에도 기회가 있어요.
+              빈자리 레이더는 ChatGPT·네이버·Gemini 등 AI 6곳의 실제 답변으로, 업종마다 1등 브랜드가 얼마나 자주
+              추천되는지 보여줘요.
             </p>
+            <p>1등도 드물게 추천되는 업종일수록 새 가게에도 기회가 있어요.</p>
           </div>
         </div>
 
