@@ -320,3 +320,24 @@ h1, h2, .logo-word, .legend-title, .story-title, .overview-title { font-family: 
 .list-intro p { margin: 0; font-size: 15px; }
 .list-intro b { font-weight: 600; }
 .ledger { margin-top: 12px; }
+
+/* 목록 영역 간격: 8의 배수로 리듬 맞추기 */
+.overview { margin: 64px 0 0; }
+.overview-title { margin: 0 0 16px; font-size: 19px; }
+.dist { height: 12px; border-radius: 6px; gap: 4px; }
+.tiers { margin-top: 20px; gap: 10px; }
+.tools { margin: 32px 0 0; gap: 12px; }
+.list-intro { margin: 24px 0 0; padding: 18px 20px; gap: 12px 32px; }
+.list-intro p { line-height: 1.7; }
+.ledger { margin-top: 32px; }
+.ledger-head { padding: 12px 4px; }
+.entry > a { padding: 20px 4px; }
+.list-note { margin: 20px 0 0; }
+@media (max-width: 640px) {
+  .overview { margin-top: 40px; }
+  .tiers { margin-top: 16px; gap: 8px; }
+  .tools { margin-top: 24px; gap: 10px; }
+  .list-intro { padding: 16px; }
+  .ledger { margin-top: 24px; }
+  .entry > a { padding: 18px 4px; }
+}
