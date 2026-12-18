@@ -36,7 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <span className="logo-word">빈자리 레이더</span>
             </Link>
             <nav>
-              <MethodButton className="nav-button" />
+              <MethodButton className="nav-button" icon />
             </nav>
           </div>
         </header>

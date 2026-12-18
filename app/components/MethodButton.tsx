@@ -4,7 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import MethodContent from "./MethodContent";
 
 /** "계산 방법"을 누르면 페이지를 옮기지 않고 그 자리에서 창으로 보여준다 */
-export default function MethodButton({ children = "계산 방법", className }: { children?: React.ReactNode; className?: string }) {
+export default function MethodButton({
+  children = "계산 방법",
+  className,
+  icon = false,
+}: {
+  children?: React.ReactNode;
+  className?: string;
+  icon?: boolean;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
 
@@ -19,6 +27,13 @@ export default function MethodButton({ children = "계산 방법", className }: 
   return (
     <>
       <button type="button" className={className ?? "link-button"} onClick={() => setOpen(true)} aria-haspopup="dialog">
+        {icon && (
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden focusable="false">
+            <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            <path d="M6.2 6.1a1.9 1.9 0 0 1 3.7.5c0 1.2-1.9 1.5-1.9 2.7" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            <circle cx="8" cy="11.6" r="0.9" fill="currentColor" />
+          </svg>
+        )}
         {children}
       </button>
       <dialog
