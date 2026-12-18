@@ -411,3 +411,8 @@ main { animation: fade-in 260ms ease-out both; }
   .hero-band h1 { justify-content: flex-start; gap: 0; }
   .hero-lead p + p { margin-top: 4px; }
 }
+/* 좁은 화면: 제목과 설명은 위아래로 (위 규칙들보다 뒤에 둬야 적용됨) */
+@media (max-width: 860px) {
+  .hero-top { grid-template-columns: 1fr; gap: 16px; }
+  .hero-band h1 .nw { white-space: normal; }
+}
