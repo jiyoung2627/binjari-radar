@@ -10,6 +10,23 @@ import SeatKey from "./SeatKey";
 
 type Sort = "open" | "locked" | "data";
 
+/** 분포 막대: 단계별 업종 수 비율만큼 초록→노랑→빨강, 경계는 부드럽게 섞는다 */
+function gradStyle(c: Record<Tier, number>, total: number): React.CSSProperties {
+  if (!total) return {};
+  const a = (c.open / total) * 100;
+  const b = ((c.open + c.contested) / total) * 100;
+  const blend = 4; // 경계에서 섞이는 폭(%)
+  const stops = [
+    `var(--open) 0%`,
+    `var(--open) ${Math.max(0, a - blend)}%`,
+    `var(--contested) ${Math.min(100, a + blend)}%`,
+    `var(--contested) ${Math.max(0, b - blend)}%`,
+    `var(--locked) ${Math.min(100, b + blend)}%`,
+    `var(--locked) 100%`,
+  ];
+  return { background: `linear-gradient(90deg, ${stops.join(", ")})` };
+}
+
 export default function Explorer({ rows, updatedAt }: { rows: Row[]; updatedAt: string | null }) {
   const [q, setQ] = useState("");
   const [root, setRoot] = useState("");
@@ -69,15 +86,15 @@ export default function Explorer({ rows, updatedAt }: { rows: Row[]; updatedAt: 
         <p className="overview-title">
           지금까지 살펴본 업종 <b>{rows.length}개</b>
         </p>
-        <div className="waffle" aria-hidden>
-          {(["open", "contested", "locked"] as Tier[]).flatMap((t) =>
-            rows
-              .filter((r) => r.tier === t)
-              .sort((a, b) => a.leaderRate - b.leaderRate)
-              .map((r) => <i key={r.key} className={`w-${t}`} title={`${r.name}: 10번 중 ${timesText(r.leaderRate)}`} />),
+        <div className="grad" aria-hidden style={gradStyle(counts, rows.length)}>
+          {(["open", "contested", "locked"] as Tier[]).map((t) =>
+            counts[t] ? (
+              <span key={t} className="grad-seg" style={{ flexGrow: counts[t] }}>
+                {Math.round((counts[t] / rows.length) * 100)}%
+              </span>
+            ) : null,
           )}
         </div>
-        <p className="waffle-note">칸 하나가 업종 하나예요.</p>
         <div className="tiers" role="group" aria-label="단계로 거르기">
           {tabs.map(({ t, n, label }) => (
             <button key={t} className={`tier-tab t-${t}`} aria-pressed={tier === t} onClick={() => setTier(t)}>
