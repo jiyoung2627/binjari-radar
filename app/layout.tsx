@@ -43,6 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener noreferrer">
                 GenRank.com
               </a>
+              <span className="source-en"> · Source: GenRank.com</span>
             </p>
             <p>
               브랜드 순위와 AI별 언급 횟수는 GenRank.com 데이터입니다. <b>빈자리 지수</b>와 <b>AI 1위 일치</b>은 이

@@ -160,3 +160,4 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   .summary { display: grid; grid-template-columns: 1fr 1fr; margin-top: 18px; }
   .search, .select { font-size: 16px; } /* iOS 확대 방지 */
 }
+.source-en { font-weight: 500; color: var(--sub); font-size: 13px; }
