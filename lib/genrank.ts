@@ -18,14 +18,14 @@ export const isSampleMode = () => !process.env.GENRANK_API_KEY;
 
 export { GenRankError };
 
-async function get<T>(path: string, params: Record<string, string | number> = {}): Promise<T> {
+async function get<T>(path: string, params: Record<string, string | number> = {}, revalidate = REVALIDATE_SECONDS): Promise<T> {
   const url = new URL(BASE + path);
   url.searchParams.set("language", "ko");
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, String(v));
 
   const res = await fetch(url, {
     headers: { Authorization: `Bearer ${process.env.GENRANK_API_KEY}` },
-    next: { revalidate: REVALIDATE_SECONDS },
+    next: { revalidate },
   });
   if (!res.ok) {
     let code = "UNKNOWN";
@@ -83,8 +83,8 @@ export async function getCategoryBundle(key: string) {
     get<Rankings>(`/categories/${k}/rankings`, { limit: 10 }),
     get<Matrix>(`/categories/${k}/matrix`, { limit: 10 }),
     // 아래 두 개는 없어도 페이지가 보이도록 실패를 허용한다
-    get<Questions>(`/categories/${k}/questions`, { limit: 5 }).catch(() => null),
-    get<Citations>(`/categories/${k}/citations`, { limit: 6, urls: 0 }).catch(() => null),
+    get<Questions>(`/categories/${k}/questions`, { limit: 5 }, 86400).catch(() => null), // 질문 목록은 잘 안 바뀜 → 24시간
+    get<Citations>(`/categories/${k}/citations`, { limit: 6, urls: 0 }, 86400).catch(() => null), // 주 단위 데이터 → 24시간
   ]);
   return { detail, rankings, matrix, questions, citations };
 }
