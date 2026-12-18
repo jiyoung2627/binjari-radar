@@ -56,6 +56,8 @@ export default async function CategoryPage({ params }: Params) {
   const surfaces = [...matrix.surfaces].sort((a, b) => (a.role === b.role ? 0 : a.role === "scored" ? -1 : 1));
   const tier = m ? tierOf(m.leaderRate) : null;
   const leader = [...matrix.rows].sort((a, b) => a.rank - b.rank);
+  // 데이터 이용 조건: 온라인에서는 가능한 한 해당 GenRank.com 페이지로 링크한다
+  const genrankUrl = `https://www.genrank.com/ko-kr/c/${encodeURIComponent(detail.category.key)}`;
 
   return (
     <>
@@ -185,7 +187,8 @@ export default async function CategoryPage({ params }: Params) {
           GenRank.com 순위 상위 10 <span className="tag tag-data">GenRank.com 데이터</span>
         </h2>
         <p className="desc">
-          {rankings.week_start} 주 기준 · 방법론 {rankings.methodology_version} · 전체 {rankings.total}개 브랜드
+          {rankings.week_start} 에디션 · 방법론 {rankings.methodology_version} · 전체 {rankings.total}개 브랜드 ·{" "}
+          <a href={genrankUrl} target="_blank" rel="noopener noreferrer">GenRank.com에서 전체 순위 보기</a>
         </p>
         <div className="table-wrap">
           <table>
@@ -219,10 +222,10 @@ export default async function CategoryPage({ params }: Params) {
         <ul>
           <li>AI가 자주 언급하지 않는다고 실제 시장에 강자가 없다는 뜻은 아니에요. &ldquo;AI 추천 기준으로 본 빈자리&rdquo;예요.</li>
           <li>전국 단위 질문 기준이에요. 동네마다 AI 추천은 다를 수 있어요.</li>
-          <li>이 페이지는 특정 브랜드를 추천하거나 평가하지 않아요.</li>
+          <li>이 페이지는 특정 브랜드를 추천하거나 평가하지 않아요. 순위는 표시된 에디션 날짜 기준이에요.</li>
           <li>
-            더 자세한 원본 데이터는{" "}
-            <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener noreferrer">GenRank.com</a>에서 확인할 수
+            이 업종의 원본 순위는{" "}
+            <a href={genrankUrl} target="_blank" rel="noopener noreferrer">GenRank.com 업종 페이지</a>에서 확인할 수
             있어요.
           </li>
         </ul>
