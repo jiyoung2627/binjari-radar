@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getRows, type Row } from "@/lib/data";
-import { TIER_LABEL, type Tier } from "@/lib/opportunity";
+import { TIER_LABEL, timesText, type Tier } from "@/lib/opportunity";
 import Explorer from "./components/Explorer";
 import Seats from "./components/Seats";
 
@@ -20,6 +20,17 @@ export default function Home() {
     if (t === "locked") return list.sort((a, b) => a.index - b.index)[0];
     return list.sort((a, b) => Math.abs(a.leaderRate - 0.37) - Math.abs(b.leaderRate - 0.37))[0];
   };
+  // 첫 방문용 예시: 누구나 아는 업종 하나를 실제 데이터로 따라가 본다
+  const STORY_TOPICS: [RegExp, string][] = [[/카페/, "카페"], [/미용|헤어/, "미용실"], [/음식|외식|식당/, "식당"], [/헬스|피트니스|필라테스/, "운동 시설"]];
+  const story = (() => {
+    for (const [re, topic] of STORY_TOPICS) {
+      const r = rows.filter((x) => re.test(x.name) && !x.lowData).sort((a, b) => b.questions - a.questions)[0];
+      if (r) return { topic, r };
+    }
+    const r = rows.find((x) => !x.lowData);
+    return r ? { topic: r.name, r } : null;
+  })();
+
   const examples = (["open", "contested", "locked"] as Tier[]).map((t) => ({ t, r: pick(t) })).filter((x) => x.r);
 
   return (
@@ -35,20 +46,31 @@ export default function Home() {
             <p className="lead">
               1위가 드물게 나오는 업종일수록 AI 추천에 아직 빈자리가 있다는 뜻이에요. 업종을 고르기 전에 확인해 보세요.
             </p>
-            <ol className="howto">
-              <li>
-                <b>업종 찾기</b>
-                <span>관심 있는 업종을 검색하거나 빈자리 많은 순으로 둘러봐요.</span>
-              </li>
-              <li>
-                <b>색으로 읽기</b>
-                <span>칸이 초록일수록 빈자리가 많고, 빨갈수록 강자가 있어요.</span>
-              </li>
-              <li>
-                <b>자세히 보기</b>
-                <span>업종을 누르면 AI별로 어떤 브랜드를 추천했는지 나와요.</span>
-              </li>
-            </ol>
+            {story && (
+              <div className="story">
+                <p className="story-title">예를 들어 {story.topic} 창업을 고민 중이라면</p>
+                <ol className="howto">
+                  <li>
+                    <b>목록에서 &lsquo;{story.r.name}&rsquo;을 찾아요</b>
+                    <span>
+                      AI에게 10번 물으면 1위 브랜드가 {timesText(story.r.leaderRate)} 나와요. 단계는 &lsquo;
+                      {TIER_LABEL[story.r.tier]}&rsquo;이에요.
+                    </span>
+                  </li>
+                  <li>
+                    <b>눌러서 자세히 봐요</b>
+                    <span>AI에게 실제로 한 질문, AI가 추천한 브랜드, AI가 참고한 사이트가 나와요.</span>
+                  </li>
+                  <li>
+                    <b>다음 할 일을 정해요</b>
+                    <span>빈자리가 있으면 AI가 참고하는 사이트에 가게 정보를 쌓고, 강자가 있으면 더 좁은 틈새를 찾아봐요.</span>
+                  </li>
+                </ol>
+                <Link className="story-link" href={`/c/${encodeURIComponent(story.r.key)}`}>
+                  &lsquo;{story.r.name}&rsquo; 자세히 보기
+                </Link>
+              </div>
+            )}
           </div>
 
           {examples.length > 0 && (
@@ -66,7 +88,7 @@ export default function Home() {
                     </div>
                     <Seats rate={r!.leaderRate} />
                     <p className="legend-hint">
-                      10번 중 {Math.round(r!.leaderRate * 10)}번. {TIER_HINT[t]}
+                      10번 중 {timesText(r!.leaderRate)}. {TIER_HINT[t]}
                     </p>
                   </li>
                 ))}

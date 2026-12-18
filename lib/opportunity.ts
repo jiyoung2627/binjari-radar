@@ -75,6 +75,12 @@ export function indexOf(leaderRate: number): number {
   return Math.round(100 * (1 - Math.min(1, Math.max(0, leaderRate))));
 }
 
+/** AI에게 10번 물었을 때 1위 브랜드가 나오는 횟수 (화면 표시는 모두 이 표현으로 통일) */
+export function timesInTen(rate: number): number {
+  return Math.max(0, Math.min(10, Math.round(rate * 10)));
+}
+export const timesText = (rate: number) => (timesInTen(rate) === 0 ? "1번 미만" : `${timesInTen(rate)}번`);
+
 export const isLowData = (m: Pick<CategoryMetrics, "minTrials">) => m.minTrials < MIN_TRIALS;
 
 function rateOf(row: MatrixRow | undefined, modelIds: string[]): number {

@@ -9,7 +9,7 @@ export const SEAT_COLORS = [
   "#f5b08a", "#f4a48a", "#f2988c", "#ef8c8a", "#ec8086", // 6칸 이상: 강자 있음 (파스텔 빨강)
 ];
 
-import { tierOf } from "../../lib/opportunity";
+import { tierOf, timesInTen } from "../../lib/opportunity";
 
 /** 자리 순서 색을 쓰되, 단계(빈자리 많음/경쟁 중/강자 있음)와 색이 어긋나지 않게 마지막 칸을 맞춘다 */
 function colorsFor(rate: number, filled: number): string[] {
@@ -24,7 +24,7 @@ function colorsFor(rate: number, filled: number): string[] {
 }
 
 export default function Seats({ rate, size = "md", label }: { rate: number; size?: "sm" | "md" | "lg"; label?: string }) {
-  const filled = Math.max(0, Math.min(10, Math.round(rate * 10)));
+  const filled = timesInTen(rate);
   const colors = colorsFor(rate, filled);
   return (
     <span className={`seats seats-${size}`} role="img" aria-label={label ?? `AI 답변 10번 중 1위 브랜드 약 ${filled}번`}>

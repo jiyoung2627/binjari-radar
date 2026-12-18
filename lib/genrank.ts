@@ -67,16 +67,26 @@ export type Rankings = {
   rankings: { id: string; slug: string; name: string; rank: number; score: number; previous_rank: number | null }[];
 };
 export type Matrix = { surfaces: Surface[]; rows: MatrixRow[] };
+export type Questions = { total?: number; questions: { id: string; slug: string; text: string; status?: string }[] };
+export type Citations = {
+  week_start?: string;
+  answers?: { model_id: string; asked: number; answers: number; cited_answers: number }[];
+  types?: { type: string; responses?: number; share?: number }[];
+  domains: { domain: string; type?: string; responses: number; questions?: number; models?: number }[];
+};
 
 export async function getCategoryBundle(key: string) {
   if (isSampleMode()) return sample.bundle(key);
   const k = encodeURIComponent(key);
-  const [detail, rankings, matrix] = await Promise.all([
+  const [detail, rankings, matrix, questions, citations] = await Promise.all([
     get<CategoryDetail>(`/categories/${k}`),
     get<Rankings>(`/categories/${k}/rankings`, { limit: 10 }),
     get<Matrix>(`/categories/${k}/matrix`, { limit: 10 }),
+    // 아래 두 개는 없어도 페이지가 보이도록 실패를 허용한다
+    get<Questions>(`/categories/${k}/questions`, { limit: 5 }).catch(() => null),
+    get<Citations>(`/categories/${k}/citations`, { limit: 6, urls: 0 }).catch(() => null),
   ]);
-  return { detail, rankings, matrix };
+  return { detail, rankings, matrix, questions, citations };
 }
 
 /** 사용자에게 보여줄 친절한 오류 문구 */

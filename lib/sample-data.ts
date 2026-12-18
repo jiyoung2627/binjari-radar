@@ -3,7 +3,7 @@
  * API 키가 없을 때 화면을 미리 보기 위한 용도이며, 실제 GenRank.com 데이터가 아닙니다.
  * 브랜드·AI 이름도 일부러 실제와 다르게 지었습니다.
  */
-import type { CategoryRaw, Matrix, Rankings } from "./genrank";
+import type { CategoryRaw, Citations, Matrix, Questions, Rankings } from "./genrank";
 import { GenRankError } from "./errors";
 
 // 항상 같은 결과가 나오는 간단한 난수 (seed 기반)
@@ -105,7 +105,24 @@ export function bundle(key: string) {
     })),
   };
 
+  const qWords = ["추천해 줘", "어디가 좋아?", "잘하는 곳 알려줘", "가성비 좋은 곳은?", "후기 좋은 곳 추천"];
+  const questions: Questions = {
+    total: b.raw.questions,
+    questions: qWords.slice(0, 3).map((w, i) => ({ id: `${key}-q${i}`, slug: `${key}-q${i}`, text: `(샘플) ${b.raw.name_ko} ${w}` })),
+  };
+  const citations: Citations = {
+    domains: [
+      { domain: "blog.sample.example", type: "blog", responses: 14 },
+      { domain: "map.sample.example", type: "directory", responses: 11 },
+      { domain: "review.sample.example", type: "review", responses: 8 },
+      { domain: "news.sample.example", type: "news", responses: 5 },
+      { domain: "wiki.sample.example", type: "reference", responses: 3 },
+    ],
+  };
+
   return {
+    questions,
+    citations,
     detail: { category: { key, name_ko: b.raw.name_ko, parent_key: parent.key }, ancestors: [{ key: parent.key, name_ko: parent.name_ko }] },
     rankings,
     matrix,

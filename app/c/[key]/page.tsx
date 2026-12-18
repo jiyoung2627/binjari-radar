@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GenRankError, friendlyError, getCategories, getCategoryBundle } from "@/lib/genrank";
-import { TIER_LABEL, consensusOf, indexOf, isLowData, metricsFromMatrix, tierOf, MIN_TRIALS } from "@/lib/opportunity";
+import { TIER_LABEL, consensusOf, isLowData, metricsFromMatrix, tierOf, timesInTen, timesText, MIN_TRIALS, type Tier } from "@/lib/opportunity";
 import Seats from "../../components/Seats";
 
 export const revalidate = 21600; // 상세 데이터는 6시간 캐시
@@ -30,11 +30,48 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 /** 1위 언급률을 사람이 읽기 쉬운 한 문장으로 */
 function readable(rate: number) {
-  const inTen = Math.round(rate * 10);
-  if (inTen <= 0) return "AI에게 10번 물어도 1위 브랜드는 한 번 나올까 말까 해요.";
-  if (inTen >= 10) return "AI에게 물을 때마다 거의 항상 1위 브랜드가 나와요.";
-  return `AI에게 10번 물으면 1위 브랜드는 ${inTen}번 나와요. 나머지 ${10 - inTen}자리는 아직 비어 있어요.`;
+  const n = timesInTen(rate);
+  if (n <= 0) return "AI에게 10번 물어도 1위 브랜드는 한 번 나올까 말까 해요. 자리가 거의 다 비어 있어요.";
+  if (n >= 10) return "AI에게 물을 때마다 거의 항상 1위 브랜드가 나와요.";
+  return `AI에게 10번 물으면 1위 브랜드는 ${n}번 나와요. 나머지 ${10 - n}자리는 아직 비어 있어요.`;
 }
+
+/** 단계별로 예비 창업자가 해 볼 수 있는 것 (단정하지 않는 표현) */
+const GUIDE: Record<Tier, { title: string; points: string[] }> = {
+  open: {
+    title: "AI 추천에 아직 자리가 많은 업종이에요",
+    points: [
+      "1위 브랜드도 AI 답변에 드물게 나와서, 새로 시작하는 가게가 추천에 들어갈 틈이 있을 수 있어요.",
+      "아래 'AI가 참고한 사이트'에 가게 소개와 후기를 꾸준히 쌓아 두면 AI가 찾아낼 가능성을 높일 수 있어요.",
+      "AI에게 실제로 물어본 질문을 보고, 손님이 어떤 말로 찾는지 가게 소개에 반영해 보세요.",
+    ],
+  },
+  contested: {
+    title: "여러 브랜드가 자리를 다투는 업종이에요",
+    points: [
+      "1위가 확실히 굳어지지 않아서, 분명한 차별점이 있으면 비집고 들어갈 여지가 있어요.",
+      "아래 브랜드별 언급률을 보고 AI마다 누구를 더 추천하는지 비교해 보세요.",
+      "AI가 참고한 사이트에서 경쟁 브랜드들이 어디에 소개되어 있는지 확인해 보세요.",
+    ],
+  },
+  locked: {
+    title: "1위가 AI 추천을 거의 차지한 업종이에요",
+    points: [
+      "같은 방식으로 경쟁하면 AI 추천에 들어가기 어려울 수 있어요.",
+      "더 좁은 세부 업종이나 특정 지역, 특정 손님층을 노리는 방법을 생각해 보세요.",
+      "비슷한 분야에서 빈자리가 많은 업종이 있는지 함께 살펴보세요.",
+    ],
+  },
+};
+
+/** 인용 출처 종류를 읽기 쉬운 말로 (모르는 값은 그대로) */
+const SOURCE_TYPE: Record<string, string> = {
+  blog: "블로그", news: "뉴스", review: "리뷰", reviews: "리뷰", community: "커뮤니티", forum: "커뮤니티", ugc: "커뮤니티",
+  social: "SNS", video: "영상", directory: "지도·업체 목록", map: "지도", maps: "지도", listing: "업체 목록",
+  brand: "브랜드 공식", official: "공식 사이트", owned: "브랜드 공식", reference: "백과사전", wiki: "백과사전",
+  commerce: "쇼핑", ecommerce: "쇼핑", marketplace: "쇼핑", government: "공공기관", other: "기타",
+};
+const sourceType = (t?: string) => (t ? SOURCE_TYPE[t.toLowerCase()] ?? t : "");
 
 function heatStyle(rate: number) {
   // 잉크 색(초록빛 검정)의 농도로 언급률을 표시
@@ -59,7 +96,7 @@ export default async function CategoryPage({ params }: Params) {
     );
   }
 
-  const { detail, rankings, matrix } = data;
+  const { detail, rankings, matrix, questions, citations } = data;
   const m = metricsFromMatrix(matrix.surfaces, matrix.rows);
   const consensus = consensusOf(matrix.surfaces, matrix.rows);
   const parent = detail.ancestors[detail.ancestors.length - 1];
@@ -94,11 +131,46 @@ export default async function CategoryPage({ params }: Params) {
         </div>
         {m && (
           <div className="big">
-            <b className={tier ? `idx-${tier}` : ""}>{indexOf(m.leaderRate)}</b>
-            <span>빈자리 지수 (100점 만점)</span>
+            <span>AI에게 10번 물었을 때 1위 브랜드</span>
+            <b className={tier ? `idx-${tier}` : ""}>{timesText(m.leaderRate)}</b>
+            <Seats rate={m.leaderRate} />
           </div>
         )}
       </header>
+
+      {tier && (
+        <section className={`guide guide-${tier}`}>
+          <h2>{GUIDE[tier].title}</h2>
+          <ul>
+            {GUIDE[tier].points.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
+          {tier !== "open" && (
+            <p className="guide-link">
+              <Link href="/?tier=open">빈자리 많은 업종 둘러보기</Link>
+            </p>
+          )}
+        </section>
+      )}
+
+      {questions && questions.questions.length > 0 && (
+        <section className="block">
+          <h2>
+            AI에게 이런 질문을 했어요<span className="who-made">GenRank.com 데이터</span>
+          </h2>
+          <p className="desc">
+            GenRank.com은 이런 질문을 AI {m?.aiCount ?? 6}곳에 4주 동안 되풀이해서 물어요. &ldquo;10번 중 몇 번&rdquo;은 이
+            답변들을 모아서 센 거예요.
+          </p>
+          <ul className="questions">
+            {questions.questions.slice(0, 3).map((q) => (
+              <li key={q.id}>&ldquo;{q.text}&rdquo;</li>
+            ))}
+          </ul>
+          {(questions.total ?? 0) > 3 && <p className="fine">외 {(questions.total ?? 0) - 3}개 질문</p>}
+        </section>
+      )}
 
       {m && (
         <section className="block">
@@ -114,13 +186,13 @@ export default async function CategoryPage({ params }: Params) {
             <div className="row">
               <span className="lbl">1위 <b>{rows[0]?.name}</b></span>
               <Seats rate={m.leaderRate} />
-              <span className="val">{pct(m.leaderRate)}</span>
+              <span className="val">{timesText(m.leaderRate)} <small>({pct(m.leaderRate)})</small></span>
             </div>
             {rows[1] && (
               <div className="row second">
                 <span className="lbl">2위 <b>{rows[1].name}</b></span>
                 <Seats rate={m.secondRate} />
-                <span className="val">{pct(m.secondRate)}</span>
+                <span className="val">{timesText(m.secondRate)} <small>({pct(m.secondRate)})</small></span>
               </div>
             )}
           </div>
@@ -153,6 +225,27 @@ export default async function CategoryPage({ params }: Params) {
           ))}
         </ul>
       </section>
+
+      {citations && citations.domains.length > 0 && (
+        <section className="block">
+          <h2>
+            AI가 참고한 사이트<span className="who-made">GenRank.com 데이터</span>
+          </h2>
+          <p className="desc">
+            이 업종 질문에 답할 때 AI들이 출처로 가장 많이 단 사이트예요. 손님이 AI에게 물었을 때 이런 곳의 정보가 답변에
+            쓰여요.
+          </p>
+          <ol className="sources">
+            {citations.domains.slice(0, 6).map((d) => (
+              <li key={d.domain}>
+                <span className="src-name">{d.domain}</span>
+                {d.type && <span className="tag tag-low">{sourceType(d.type)}</span>}
+                <span className="src-count">답변 {d.responses}개에서 인용</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
       <section className="block">
         <h2>

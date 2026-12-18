@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Row } from "@/lib/data";
-import { TIER_LABEL, type Tier } from "@/lib/opportunity";
+import { TIER_LABEL, timesText, type Tier } from "@/lib/opportunity";
 import Seats from "./Seats";
 import MethodButton from "./MethodButton";
 
@@ -15,6 +15,12 @@ export default function Explorer({ rows, updatedAt }: { rows: Row[]; updatedAt: 
   const [tier, setTier] = useState<Tier | "all">("all");
   const [sort, setSort] = useState<Sort>("open");
   const [hideLow, setHideLow] = useState(false);
+
+  // 상세 페이지의 "빈자리 많은 업종 보기" 링크(?tier=open)로 들어오면 그 단계만 보여준다
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get("tier");
+    if (t === "open" || t === "contested" || t === "locked") setTier(t);
+  }, []);
 
   const roots = useMemo(() => [...new Set(rows.map((r) => r.root))].sort((a, b) => a.localeCompare(b, "ko")), [rows]);
 
@@ -101,9 +107,8 @@ export default function Explorer({ rows, updatedAt }: { rows: Row[]; updatedAt: 
       <ol className="ledger" aria-label={`업종 ${shown.length}개`}>
         <li className="ledger-head" aria-hidden>
           <span>업종</span>
-          <span>AI 답변 10번 중 1위 브랜드가 나온 자리</span>
-          <span className="r">빈자리 지수</span>
-          <span className="r">같은 1위를 꼽은 AI</span>
+          <span>AI에게 10번 물었을 때 1위 브랜드가 나온 자리</span>
+          <span className="r">1위 브랜드 등장</span>
         </li>
         {shown.map((r) => (
           <li key={r.key} className="entry">
@@ -117,9 +122,8 @@ export default function Explorer({ rows, updatedAt }: { rows: Row[]; updatedAt: 
               <span className="c-seats">
                 <Seats rate={r.leaderRate} label={`1위 브랜드 언급률 ${Math.round(r.leaderRate * 100)}%`} />
               </span>
-              <span className={`c-idx r idx idx-${r.tier}`}>{r.index}</span>
-              <span className="c-agree r agree">
-                {r.agree}/{r.aiCount}곳<span className="m-only"> 같은 1위</span>
+              <span className={`c-idx r times idx-${r.tier}`}>
+                <small>10번 중</small> {timesText(r.leaderRate)}
               </span>
             </Link>
           </li>
@@ -128,7 +132,8 @@ export default function Explorer({ rows, updatedAt }: { rows: Row[]; updatedAt: 
       </ol>
 
       <p className="list-note">
-        빈자리 지수와 같은 1위를 꼽은 AI 수는 이 서비스가 계산한 값이에요. <MethodButton>계산 방법 보기</MethodButton>
+        10번 중 몇 번인지와 단계 구분은 이 서비스가 GenRank.com 데이터로 계산한 값이에요. 적게 나올수록 빈자리가
+        많아요. <MethodButton>계산 방법 보기</MethodButton>
         {updatedAt && <> (마지막 계산 {new Date(updatedAt).toLocaleDateString("ko-KR")})</>}
       </p>
     </section>

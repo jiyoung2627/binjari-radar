@@ -53,8 +53,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <p className="source-en">Source: GenRank.com</p>
             </div>
             <p className="disclaimer">
-              브랜드 순위와 AI별 언급 횟수는 GenRank.com 데이터예요. 빈자리 지수와 같은 1위를 꼽은 AI 수는 이 서비스가
-              그 데이터로 직접 계산한 값이며 GenRank.com의 공식 지표가 아니에요. GenRank.com은 이 서비스나 특정 브랜드를
+              브랜드 순위와 AI별 언급 횟수는 GenRank.com 데이터예요. 10번 중 몇 번인지와 단계 구분, 같은 1위를 꼽은 AI 수는
+              이 서비스가 그 데이터로 직접 계산한 값이며 GenRank.com의 공식 지표가 아니에요. GenRank.com은 이 서비스나 특정 브랜드를
               보증하지 않으며, 이 서비스도 특정 브랜드를 추천하거나 평가하지 않아요.
             </p>
           </div>
