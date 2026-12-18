@@ -38,7 +38,11 @@ export default function Home() {
       <section className="hero-band">
         <div className="hero">
           <div className="hero-text">
-            <h1>창업하려는 업종, AI는 이미 1등을 정했을까요?</h1>
+            <h1>
+              창업하려는 업종,
+              <br />
+              <span className="nw">AI는 이미 1등을 정했을까요?</span>
+            </h1>
             <p className="lead">
               요즘 손님들은 가게를 AI에게 추천받아요. 빈자리 레이더는 ChatGPT, 네이버 AI 브리핑, Gemini 등 AI 6곳이 실제로
               한 답변을 바탕으로, 업종마다 1위 브랜드가 얼마나 자주 추천되는지 보여줘요.
