@@ -73,10 +73,11 @@ const SOURCE_TYPE: Record<string, string> = {
 };
 const sourceType = (t?: string) => (t ? SOURCE_TYPE[t.toLowerCase()] ?? t : "");
 
-function heatStyle(rate: number) {
-  // 잉크 색(초록빛 검정)의 농도로 언급률을 표시
-  const a = Math.min(1, rate) * 0.82 + 0.04;
-  return { background: `rgba(23, 32, 29, ${a.toFixed(2)})`, color: rate > 0.42 ? "#fff" : "#17201d" };
+/** 표 칸 색: 좌석과 같은 기준(초록·노랑·빨강)으로 언급률을 칠한다 */
+function heatClass(rate: number) {
+  if (rate <= 0) return "heat heat-0";
+  const t = tierOf(rate);
+  return `heat heat-${t}${t === "locked" ? " heat-strong" : ""}`;
 }
 
 export default async function CategoryPage({ params }: Params) {
@@ -252,7 +253,7 @@ export default async function CategoryPage({ params }: Params) {
           브랜드별 AI 언급률<span className="who-made">GenRank.com 데이터</span>
         </h2>
         <p className="desc">
-          칸이 진할수록 그 AI가 그 브랜드를 자주 언급했어요. 언급률은 언급 횟수를 질문 횟수로 나눈 값이에요(최근 4주).
+          칸 색은 좌석과 같아요. 초록은 드물게, 노랑은 꽤 자주, 빨강은 절반 이상 언급했다는 뜻이에요. 언급률은 언급 횟수를 질문 횟수로 나눈 값이에요(최근 4주).
           참고용 AI는 GenRank.com 지수에 반영되지 않아 계산에서도 뺐어요.
         </p>
         <div className="table-wrap">
@@ -278,7 +279,7 @@ export default async function CategoryPage({ params }: Params) {
                     const c = r.cells.find((x) => x.model_id === s.model_id);
                     const rate = c && c.trials > 0 ? c.mentions / c.trials : 0;
                     return (
-                      <td key={s.model_id} className="heat" style={heatStyle(rate)} title={c ? `${c.mentions}/${c.trials}` : "데이터 없음"}>
+                      <td key={s.model_id} className={heatClass(rate)} title={c ? `${c.mentions}/${c.trials}` : "데이터 없음"}>
                         {c && c.trials > 0 ? pct(rate) : "–"}
                       </td>
                     );
