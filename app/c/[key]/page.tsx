@@ -27,6 +27,14 @@ export async function generateMetadata({ params }: Params) {
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
+/** 1위 언급률을 사람이 읽기 쉬운 한 문장으로 */
+function readable(rate: number) {
+  const inTen = Math.round(rate * 10);
+  if (inTen <= 0) return "1위 브랜드도 AI 답변 10번 중 1번이 채 안 나와요.";
+  if (inTen >= 10) return "AI 답변마다 거의 항상 1위 브랜드가 나와요.";
+  return `AI 답변 10번 중 1위 브랜드는 약 ${inTen}번 나와요.`;
+}
+
 function heatStyle(rate: number) {
   const a = Math.min(1, rate) * 0.85 + 0.05;
   return { background: `rgba(59, 91, 253, ${a.toFixed(2)})`, color: rate > 0.45 ? "#fff" : "#1b2440" };
@@ -85,6 +93,7 @@ export default async function CategoryPage({ params }: Params) {
                 {indexOf(m.leaderRate)}
                 <span style={{ fontSize: 20, color: "var(--sub)" }}> / 100</span>
               </div>
+              <p className="verdict">{readable(m.leaderRate)}</p>
               <div className="meter" aria-label="1위와 2위 브랜드 평균 언급률">
                 <div className="row">
                   <span>1위 브랜드</span>

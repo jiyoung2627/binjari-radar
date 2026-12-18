@@ -126,7 +126,13 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .error { background: #fff1f1; border: 1px solid #f3c4c4; color: #8a1c1c; border-radius: 12px; padding: 16px; margin-top: 24px; }
 
 @media (max-width: 640px) {
-  .steps { grid-template-columns: 1fr; }
+  .hero { padding: 28px 0 8px; }
+  .hero p.lead { font-size: 16px; margin-bottom: 14px; }
+  .steps { grid-template-columns: 1fr; gap: 6px; }
+  .step { padding: 0; border: 0; background: none; font-size: 0; }
+  .step b { font-size: 14px; margin: 0; }
+  .summary { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; }
+  .toggle { margin-left: 0; }
   .two { grid-template-columns: 1fr; }
   .big { font-size: 46px; }
   .panel { padding: 18px; }
@@ -135,9 +141,13 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 
 /* v2 */
 .summary { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 0; }
-.summary > div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; font-size: 14px; color: var(--sub); }
-.summary b { font-size: 22px; margin-right: 6px; color: inherit; }
-.summary > div:first-child b { color: var(--ink); }
+.sum { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; font-size: 14px; color: var(--sub); cursor: pointer; font-family: inherit; min-height: 44px; display: inline-flex; align-items: center; }
+.sum b { font-size: 22px; margin-right: 6px; color: var(--ink); }
+.sum-open b { color: var(--open); }
+.sum-contested b { color: var(--contested); }
+.sum-locked b { color: var(--locked); }
+.sum[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink); }
+.sum:focus-visible, .chip:focus-visible, .card:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .badge.low { background: #fff4dc; color: #8a5a00; margin-left: 6px; }
 .toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--sub); margin-left: auto; cursor: pointer; }
 .toggle input { width: 18px; height: 18px; }
@@ -146,3 +156,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .meter .track { height: 12px; background: var(--locked-bg); border-radius: 99px; overflow: hidden; }
 .meter .track > span { display: block; height: 100%; border-radius: 99px; background: var(--brand); }
 .meter .track > span.second { background: #9fb0ff; }
+@media (max-width: 640px) {
+  .summary { display: grid; grid-template-columns: 1fr 1fr; margin-top: 18px; }
+  .search, .select { font-size: 16px; } /* iOS 확대 방지 */
+}

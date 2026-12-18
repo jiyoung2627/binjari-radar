@@ -14,7 +14,7 @@ export default function Home() {
           요즘 손님들은 &ldquo;근처 미용실 추천해 줘&rdquo;를 AI에게 물어봅니다. 업종마다 AI 답변에 1위 브랜드가 얼마나
           자주 등장하는지 보면, 아직 확실한 강자가 없는 업종이 보여요.
         </p>
-        <div className="steps">
+        <div className="steps" aria-label="이용 방법">
           <div className="step">
             <b><span className="num">1</span>업종 둘러보기</b>
             빈자리 지수가 높을수록 AI 답변에서 1위 브랜드가 드물게 나와요.

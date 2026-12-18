@@ -51,11 +51,15 @@ export default function Explorer({ rows, updatedAt }: { rows: Row[]; updatedAt: 
 
   return (
     <section aria-label="업종 목록">
-      <div className="summary">
-        <div><b>{rows.length}</b>개 업종</div>
-        <div className="tier-open"><b>{counts.open}</b>{TIER_LABEL.open}</div>
-        <div className="tier-contested"><b>{counts.contested}</b>{TIER_LABEL.contested}</div>
-        <div className="tier-locked"><b>{counts.locked}</b>{TIER_LABEL.locked}</div>
+      <div className="summary" role="group" aria-label="단계별 업종 수 (누르면 거르기)">
+        <button className="sum" aria-pressed={tier === "all"} onClick={() => setTier("all")}>
+          <b>{rows.length}</b>전체 업종
+        </button>
+        {(["open", "contested", "locked"] as Tier[]).map((t) => (
+          <button key={t} className={`sum sum-${t}`} aria-pressed={tier === t} onClick={() => setTier(tier === t ? "all" : t)}>
+            <b>{counts[t]}</b>{TIER_LABEL[t]}
+          </button>
+        ))}
       </div>
 
       <div className="controls">
@@ -127,7 +131,7 @@ export default function Explorer({ rows, updatedAt }: { rows: Row[]; updatedAt: 
             </div>
             <div className="facts">
               <span>AI 답변 100번 중 1위 브랜드 {pct(r.leaderRate)}번</span>
-              <span>1위 일치 AI {r.agree}/{r.aiCount}</span>
+              <span>같은 1위 꼽은 AI {r.agree}/{r.aiCount}곳</span>
             </div>
           </Link>
         ))}
