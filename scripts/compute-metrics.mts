@@ -40,6 +40,7 @@ type File = { version: 1; language: "ko"; updatedAt: string; categories: Record<
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let calls = 0;
+let stopAfterThis = "";
 
 class Stop extends Error {}
 
@@ -50,6 +51,7 @@ async function get<T>(path: string, params: Record<string, string | number> = {}
 
   for (let attempt = 0; attempt < 5; attempt++) {
     if (calls >= MAX_CALLS) throw new Stop(`이번 실행의 요청 수 상한(${MAX_CALLS})에 도달`);
+    if (stopAfterThis) throw new Stop(stopAfterThis);
     calls++;
     const res = await fetch(url, { headers: { Authorization: `Bearer ${KEY}` } });
 
@@ -58,6 +60,12 @@ async function get<T>(path: string, params: Record<string, string | number> = {}
     const reset = Number(res.headers.get("x-ratelimit-reset") ?? "0");
 
     if (res.ok) {
+      // 하루 한도는 사이트(업종 상세 화면)와 함께 쓴다 → 30%는 방문자 몫으로 남긴다
+      const dayLimit = Number(res.headers.get("x-quota-limit") ?? "0");
+      const dayLeft = Number(res.headers.get("x-quota-remaining") ?? "1e9");
+      if (dayLimit && dayLeft <= Math.max(20, Math.ceil(dayLimit * 0.3))) {
+        stopAfterThis = `오늘 한도의 30%(${dayLeft}회)는 사이트 방문자 몫으로 남겨둠`;
+      }
       if (remaining <= 0) await sleep(waitMs(reset, 61_000));
       return (await res.json()) as T;
     }
