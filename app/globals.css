@@ -551,3 +551,5 @@ main { animation: fade-in 260ms ease-out both; }
 /* 단계 버튼을 누르면 색 점이 톡 */
 @keyframes dot-pop { 0% { transform: scale(1); } 50% { transform: scale(1.6); } 100% { transform: scale(1); } }
 .tier-tab[aria-pressed="true"] .dot { animation: dot-pop 300ms ease; }
+/* 목록 머리줄: 조금 크게, 조금 진하게 */
+.ledger-head { font-size: 14.5px; font-weight: 600; color: #3d4a45; }
