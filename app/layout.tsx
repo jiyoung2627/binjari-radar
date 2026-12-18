@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";
 import Logo from "./components/Logo";
+import MethodButton from "./components/MethodButton";
 import { isSampleMode } from "@/lib/genrank";
 
 export const metadata: Metadata = {
@@ -35,7 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <span className="logo-word">빈자리 레이더</span>
             </Link>
             <nav>
-              <Link href="/method">계산 방법</Link>
+              <MethodButton className="nav-button" />
             </nav>
           </div>
         </header>

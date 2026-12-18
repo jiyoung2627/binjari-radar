@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import type { Row } from "@/lib/data";
 import { TIER_LABEL, type Tier } from "@/lib/opportunity";
 import Seats from "./Seats";
+import MethodButton from "./MethodButton";
 
 type Sort = "open" | "locked" | "data";
 
@@ -127,7 +128,7 @@ export default function Explorer({ rows, updatedAt }: { rows: Row[]; updatedAt: 
       </ol>
 
       <p className="list-note">
-        빈자리 지수와 같은 1위를 꼽은 AI 수는 이 서비스가 계산한 값이에요. <Link href="/method">계산 방법 보기</Link>
+        빈자리 지수와 같은 1위를 꼽은 AI 수는 이 서비스가 계산한 값이에요. <MethodButton>계산 방법 보기</MethodButton>
         {updatedAt && <> (마지막 계산 {new Date(updatedAt).toLocaleDateString("ko-KR")})</>}
       </p>
     </section>
