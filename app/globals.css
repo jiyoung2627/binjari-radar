@@ -470,3 +470,15 @@ main { animation: fade-in 260ms ease-out both; }
 
 /* 5. 읽는 법 소제목 */
 .legend-h { font-size: 14.5px; color: #0a5c46; }
+
+/* 목록: 업종 이름과 좌석·결과 사이 가로 공백 줄이기 */
+@media (min-width: 641px) {
+  .ledger-head, .entry > a { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr) 132px; gap: 24px; }
+  .ledger-head > span:nth-child(2), .entry .c-seats { justify-self: start; }
+}
+@media (min-width: 641px) {
+  .ledger-head, .entry > a { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) 132px; }
+  .entry .c-seats { width: 100%; }
+  .entry .c-seats .seats { --s: auto; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; width: 100%; max-width: 290px; }
+  .entry .c-seats .seat { width: auto; height: auto; aspect-ratio: 1; border-radius: 5px; }
+}
