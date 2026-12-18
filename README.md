@@ -54,7 +54,7 @@ npm test                     # 계산 로직 테스트
 ## 사용한 도구와 출처
 
 - 데이터: GenRank.com API (출처: GenRank.com)
-- 프레임워크: Next.js, React (MIT)
+- 프레임워크: Next.js 16, React 19 (MIT)
 - 글꼴: Pretendard (SIL Open Font License)
 - **AI 도구**: 기획 정리, 코드 작성, 화면 디자인에 Claude(Anthropic)를 사용했습니다. 아이디어 선택, 계산 기준 결정, 검토와 배포는 제작자가 했습니다.
 

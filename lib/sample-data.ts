@@ -4,6 +4,7 @@
  * 브랜드·AI 이름도 일부러 실제와 다르게 지었습니다.
  */
 import type { CategoryRaw, Matrix, Rankings } from "./genrank";
+import { GenRankError } from "./errors";
 
 // 항상 같은 결과가 나오는 간단한 난수 (seed 기반)
 function rng(seed: number) {
@@ -67,8 +68,7 @@ const SURFACES = ["A", "B", "C", "D", "E", "F"].map((x, i) => ({
 export function bundle(key: string) {
   const b = built[key];
   if (!b) {
-    const err = new Error("not found") as Error & { status: number; code: string };
-    throw Object.assign(err, { status: 404, code: "NOT_FOUND" });
+    throw new GenRankError(404, "NOT_FOUND", "not found");
   }
   const parent = categories.find((c) => c.key === b.raw.parent_key)!;
   const r = rng(key.length * 999 + b.scores[0] * 10);

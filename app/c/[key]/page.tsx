@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { friendlyError, getCategories, getCategoryBundle } from "@/lib/genrank";
+import { notFound } from "next/navigation";
+import { GenRankError, friendlyError, getCategories, getCategoryBundle } from "@/lib/genrank";
 import { TIER_LABEL, consensusOf, isExcluded, scoreCategory } from "@/lib/opportunity";
 
 export const revalidate = 21600;
@@ -37,6 +38,7 @@ export default async function CategoryPage({ params }: Params) {
   try {
     [data, cats] = await Promise.all([getCategoryBundle(key), getCategories()]);
   } catch (e) {
+    if (e instanceof GenRankError && (e.status === 404 || e.status === 410)) notFound();
     return (
       <>
         <p className="crumb"><Link href="/">← 업종 목록</Link></p>

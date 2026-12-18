@@ -2,6 +2,7 @@ import "server-only"; // 이 파일이 브라우저 코드에 섞이면 빌드�
 
 import type { CategoryInput, MatrixRow, Surface } from "./opportunity";
 import * as sample from "./sample-data";
+import { GenRankError } from "./errors";
 
 /**
  * GenRank.com API v2 호출 (서버 전용)
@@ -15,11 +16,7 @@ const REVALIDATE_SECONDS = 60 * 60 * 6;
 
 export const isSampleMode = () => !process.env.GENRANK_API_KEY;
 
-export class GenRankError extends Error {
-  constructor(public status: number, public code: string, message: string) {
-    super(message);
-  }
-}
+export { GenRankError };
 
 async function get<T>(path: string, params: Record<string, string | number> = {}): Promise<T> {
   const url = new URL(BASE + path);
