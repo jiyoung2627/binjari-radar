@@ -1,0 +1,324 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { GenRankError, friendlyError, getCategoryBundle } from "@/lib/genrank";
+import { TIER_LABEL, consensusOf, isLowData, metricsFromMatrix, tierOf, timesInTen, timesText, MIN_TRIALS, type Tier } from "@/lib/opportunity";
+import Seats from "../../components/Seats";
+
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+
+/** 1위 언급률을 사람이 읽기 쉬운 한 문장으로 */
+function readable(rate: number) {
+  const n = timesInTen(rate);
+  if (n <= 0) return "AI에게 10번 물어도 1위 브랜드는 한 번 나올까 말까 해요. 자리가 거의 다 비어 있어요.";
+  if (n >= 10) return "AI에게 물을 때마다 거의 항상 1위 브랜드가 나와요.";
+  return `AI에게 10번 물으면 1위 브랜드는 ${n}번 나와요. 나머지 ${10 - n}자리는 아직 비어 있어요.`;
+}
+
+/** 단계별로 예비 창업자가 해 볼 수 있는 것 (단정하지 않는 표현) */
+const GUIDE: Record<Tier, { title: string; points: string[] }> = {
+  open: {
+    title: "AI 추천에 아직 자리가 많은 업종이에요",
+    points: [
+      "1위 브랜드도 AI 답변에 드물게 나와서, 새로 시작하는 가게가 추천에 들어갈 틈이 있을 수 있어요.",
+      "아래 'AI가 참고한 사이트'에 가게 소개와 후기를 꾸준히 쌓아 두면 AI가 찾아낼 가능성을 높일 수 있어요.",
+      "AI에게 실제로 물어본 질문을 보고, 손님이 어떤 말로 찾는지 가게 소개에 반영해 보세요.",
+    ],
+  },
+  contested: {
+    title: "여러 브랜드가 자리를 다투는 업종이에요",
+    points: [
+      "1위가 확실히 굳어지지 않아서, 분명한 차별점이 있으면 비집고 들어갈 여지가 있어요.",
+      "아래 브랜드별 언급률을 보고 AI마다 누구를 더 추천하는지 비교해 보세요.",
+      "AI가 참고한 사이트에서 경쟁 브랜드들이 어디에 소개되어 있는지 확인해 보세요.",
+    ],
+  },
+  locked: {
+    title: "1위가 AI 추천을 거의 차지한 업종이에요",
+    points: [
+      "같은 방식으로 경쟁하면 AI 추천에 들어가기 어려울 수 있어요.",
+      "더 좁은 세부 업종이나 특정 지역, 특정 손님층을 노리는 방법을 생각해 보세요.",
+      "비슷한 분야에서 빈자리가 많은 업종이 있는지 함께 살펴보세요.",
+    ],
+  },
+};
+
+/** 인용 출처 종류를 읽기 쉬운 말로 (모르는 값은 그대로) */
+const SOURCE_TYPE: Record<string, string> = {
+  blog: "블로그", news: "뉴스", review: "리뷰", reviews: "리뷰", community: "커뮤니티", forum: "커뮤니티", ugc: "커뮤니티",
+  social: "SNS", video: "영상", directory: "지도·업체 목록", map: "지도", maps: "지도", listing: "업체 목록",
+  brand: "브랜드 공식", official: "공식 사이트", owned: "브랜드 공식", reference: "백과사전", wiki: "백과사전",
+  commerce: "쇼핑", ecommerce: "쇼핑", marketplace: "쇼핑", government: "공공기관", other: "기타",
+};
+const sourceType = (t?: string) => (t ? SOURCE_TYPE[t.toLowerCase()] ?? t : "");
+
+/** 표 칸 색: 좌석과 같은 기준(초록·노랑·빨강)으로 언급률을 칠한다 */
+function heatClass(rate: number) {
+  if (rate <= 0) return "heat heat-0";
+  const t = tierOf(rate);
+  return `heat heat-${t}${t === "locked" ? " heat-strong" : ""}`;
+}
+
+export default async function CategoryDetail({ categoryKey: key, inModal = false }: { categoryKey: string; inModal?: boolean }) {
+
+  let data;
+  try {
+    data = await getCategoryBundle(key);
+  } catch (e) {
+    if (e instanceof GenRankError && (e.status === 404 || e.status === 410)) notFound();
+    return (
+      <>
+        <p className="crumb"><Link href="/">업종 목록으로</Link></p>
+        <div className="error">{friendlyError(e)}</div>
+      </>
+    );
+  }
+
+  const { detail, rankings, matrix, questions, citations } = data;
+  const m = metricsFromMatrix(matrix.surfaces, matrix.rows);
+  const consensus = consensusOf(matrix.surfaces, matrix.rows);
+  const parent = detail.ancestors[detail.ancestors.length - 1];
+  const surfaces = [...matrix.surfaces].sort((a, b) => (a.role === b.role ? 0 : a.role === "scored" ? -1 : 1));
+  const tier = m ? tierOf(m.leaderRate) : null;
+  const rows = [...matrix.rows].sort((a, b) => a.rank - b.rank);
+  // 데이터 이용 조건: 온라인에서는 가능한 한 해당 GenRank.com 페이지로 링크한다
+  const genrankUrl = `https://www.genrank.com/ko-kr/c/${encodeURIComponent(detail.category.key)}`;
+
+  // AI별: 1위 브랜드 언급률 + 그 AI가 가장 많이 언급한 브랜드
+  const leader = rows[0];
+  const perAi = consensus.picks.map((p) => {
+    const cell = leader?.cells.find((c) => c.model_id === p.modelId);
+    return { ...p, leaderRate: cell && cell.trials > 0 ? cell.mentions / cell.trials : 0 };
+  });
+
+  return (
+    <>
+      <p className="crumb">
+        {inModal ? null : <><Link href="/">업종 목록</Link> / </>}
+        {parent ? parent.name_ko : null}
+      </p>
+
+      <header className="d-head">
+        <div>
+          <h1>{detail.category.name_ko}</h1>
+          {m ? <p className="read">{readable(m.leaderRate)}</p> : <p className="read">판단할 데이터가 아직 없어요.</p>}
+          <p style={{ margin: "14px 0 0" }}>
+            {tier && <span className={`tag tag-${tier}`} style={{ marginLeft: 0 }}>{TIER_LABEL[tier]}</span>}
+            {m && isLowData(m) && <span className="tag tag-low">데이터 적음</span>}
+          </p>
+        </div>
+        {m && (
+          <div className="big">
+            <span>AI에게 10번 물었을 때 1위 브랜드</span>
+            <b className={tier ? `idx-${tier}` : ""}>{timesText(m.leaderRate)}</b>
+            <Seats rate={m.leaderRate} />
+          </div>
+        )}
+      </header>
+
+      {tier && (
+        <section className={`guide guide-${tier}`}>
+          <h2>{GUIDE[tier].title}</h2>
+          <ul>
+            {GUIDE[tier].points.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
+          {tier !== "open" && (
+            <p className="guide-link">
+              <a href="/?tier=open">빈자리 많은 업종 둘러보기</a>
+            </p>
+          )}
+        </section>
+      )}
+
+      {questions && questions.questions.length > 0 && (
+        <section className="block">
+          <h2>
+            AI에게 이런 질문을 했어요<span className="who-made">GenRank.com 데이터</span>
+          </h2>
+          <p className="desc">
+            GenRank.com은 이런 질문을 AI {m?.aiCount ?? 6}곳에 4주 동안 되풀이해서 물어요. &ldquo;10번 중 몇 번&rdquo;은 이
+            답변들을 모아서 센 거예요.
+          </p>
+          <ul className="questions">
+            {questions.questions.slice(0, 3).map((q) => (
+              <li key={q.id}>&ldquo;{q.text}&rdquo;</li>
+            ))}
+          </ul>
+          {(questions.total ?? 0) > 3 && <p className="fine">외 {(questions.total ?? 0) - 3}개 질문</p>}
+        </section>
+      )}
+
+      {m && (
+        <section className="block">
+          <h2>
+            1위와 2위가 차지한 자리<span className="who-made">이 서비스 계산</span>
+          </h2>
+          <p className="desc">
+            지수에 반영되는 AI {m.aiCount}곳에 최근 4주 동안 물은 결과의 평균이에요. AI 한 곳당 질문은 {m.minTrials}번
+            이상이에요.
+            {isLowData(m) ? ` 기준(${MIN_TRIALS}번)보다 적어서 숫자가 흔들릴 수 있어요.` : ""}
+          </p>
+          <div className="compare">
+            <div className="row">
+              <span className="lbl">1위 <b>{rows[0]?.name}</b></span>
+              <Seats rate={m.leaderRate} />
+              <span className="val">{timesText(m.leaderRate)} <small>({pct(m.leaderRate)})</small></span>
+            </div>
+            {rows[1] && (
+              <div className="row second">
+                <span className="lbl">2위 <b>{rows[1].name}</b></span>
+                <Seats rate={m.secondRate} />
+                <span className="val">{timesText(m.secondRate)} <small>({pct(m.secondRate)})</small></span>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      <section className="block">
+        <h2>
+          AI마다 다르게 볼까?<span className="who-made">이 서비스 계산</span>
+        </h2>
+        <p className="desc">
+          {consensus.label}. AI {consensus.aiCount}곳 중 {consensus.agreeCount}곳이 GenRank.com 1위 브랜드를 가장 많이
+          언급했어요.
+        </p>
+        <ul className="ai-list">
+          {perAi.map((p) => (
+            <li key={p.modelId}>
+              <span className="ai-name">{p.aiName}</span>
+              <Seats rate={p.leaderRate} size="sm" label={`${p.aiName}에서 1위 브랜드 언급률 ${pct(p.leaderRate)}`} />
+              <span className="ai-pick">
+                {p.agreesWithLeader ? (
+                  <span className="same">1위와 같은 브랜드를 가장 많이 언급</span>
+                ) : (
+                  <>
+                    가장 많이 언급: <b>{p.topBrands.join(", ")}</b> ({pct(p.topRate)})
+                  </>
+                )}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {citations && citations.domains.length > 0 && (
+        <section className="block">
+          <h2>
+            AI가 참고한 사이트<span className="who-made">GenRank.com 데이터</span>
+          </h2>
+          <p className="desc">
+            이 업종 질문에 답할 때 AI들이 출처로 가장 많이 단 사이트예요. 손님이 AI에게 물었을 때 이런 곳의 정보가 답변에
+            쓰여요.
+          </p>
+          <ol className="sources">
+            {citations.domains.slice(0, 6).map((d) => (
+              <li key={d.domain}>
+                <span className="src-name">{d.domain}</span>
+                {d.type && <span className="tag tag-low">{sourceType(d.type)}</span>}
+                <span className="src-count">답변 {d.responses}개에서 인용</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      <section className="block">
+        <h2>
+          브랜드별 AI 언급률<span className="who-made">GenRank.com 데이터</span>
+        </h2>
+        <p className="desc">
+          칸 색은 좌석과 같아요. 초록은 드물게, 노랑은 꽤 자주, 빨강은 절반 이상 언급했다는 뜻이에요. 언급률은 언급 횟수를 질문 횟수로 나눈 값이에요(최근 4주).
+          참고용 AI는 GenRank.com 지수에 반영되지 않아 계산에서도 뺐어요.
+        </p>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>순위</th>
+                <th>브랜드</th>
+                {surfaces.map((s) => (
+                  <th key={s.model_id} style={{ textAlign: "center" }}>
+                    {s.name}
+                    {s.role === "observed" ? " (참고용)" : ""}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.id}>
+                  <td>{r.rank}</td>
+                  <td>{r.name}</td>
+                  {surfaces.map((s) => {
+                    const c = r.cells.find((x) => x.model_id === s.model_id);
+                    const rate = c && c.trials > 0 ? c.mentions / c.trials : 0;
+                    return (
+                      <td key={s.model_id} className={heatClass(rate)} title={c ? `${c.mentions}/${c.trials}` : "데이터 없음"}>
+                        {c && c.trials > 0 ? pct(rate) : "–"}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="block">
+        <h2>
+          GenRank.com 순위 상위 10<span className="who-made">GenRank.com 데이터</span>
+        </h2>
+        <p className="desc">
+          {rankings.week_start} 에디션 기준이에요(방법론 {rankings.methodology_version}). 전체 {rankings.total}개
+          브랜드의 순위는 <a href={genrankUrl} target="_blank" rel="noopener noreferrer">GenRank.com 업종 페이지</a>에서
+          볼 수 있어요.
+        </p>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>순위</th>
+                <th>브랜드</th>
+                <th className="num">지난주보다</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rankings.rankings.map((r) => {
+                const d = r.previous_rank == null ? null : r.previous_rank - r.rank;
+                return (
+                  <tr key={r.id}>
+                    <td>{r.rank}</td>
+                    <td>{r.name}</td>
+                    <td className="num">
+                      {d == null ? (
+                        <span className="same-rank">새로 들어옴</span>
+                      ) : d > 0 ? (
+                        <span className="up">{d}계단 올라감</span>
+                      ) : d < 0 ? (
+                        <span className="down">{-d}계단 내려감</span>
+                      ) : (
+                        <span className="same-rank">그대로</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="notes">
+        <h2>이렇게 읽어 주세요</h2>
+        <ul>
+          <li>AI가 자주 언급하지 않는다고 실제 시장에 강자가 없다는 뜻은 아니에요. AI 추천 기준으로 본 빈자리예요.</li>
+          <li>전국 단위 질문 기준이에요. 동네마다 AI 추천은 다를 수 있어요.</li>
+          <li>이 페이지는 특정 브랜드를 추천하거나 평가하지 않아요. 순위는 표시된 에디션 날짜 기준이에요.</li>
+        </ul>
+      </section>
+    </>
+  );
+}

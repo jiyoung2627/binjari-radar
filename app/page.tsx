@@ -10,17 +10,25 @@ const TIER_HINT: Record<Tier, string> = {
   locked: "AI가 거의 매번 같은 1위를 추천해요",
 };
 
+const NEXT_STEP: Record<Tier, string> = {
+  open: "“아직 자리가 비어 있네. AI가 참고하는 지도·블로그에 가게 소개부터 올려 둬야겠다.”",
+  contested: "“엇비슷하게 경쟁 중이구나. 우리 가게만의 차별점을 분명히 해야겠다.”",
+  locked: "“1위가 거의 다 가져가네. 더 좁은 분야나 다른 동네를 찾아봐야겠다.”",
+};
+
 export default function Home() {
   const { rows, updatedAt } = getRows();
 
-  // 색 읽는 법: 단계마다 실제 업종 하나씩 (데이터가 충분한 것 중 가장 대표적인 것)
+  // 색 읽는 법: 단계마다 실제 업종 하나씩
   const pick = (t: Tier): Row | undefined => {
     const list = rows.filter((r) => r.tier === t && !r.lowData);
     if (t === "open") return list.sort((a, b) => b.index - a.index)[0];
     if (t === "locked") return list.sort((a, b) => a.index - b.index)[0];
     return list.sort((a, b) => Math.abs(a.leaderRate - 0.37) - Math.abs(b.leaderRate - 0.37))[0];
   };
-  // 첫 방문용 예시: 누구나 아는 업종 하나를 실제 데이터로 따라가 본다
+  const examples = (["open", "contested", "locked"] as Tier[]).map((t) => ({ t, r: pick(t) })).filter((x) => x.r);
+
+  // 예시: 누구나 아는 업종 하나를 실제 데이터로 따라가 본다
   const STORY_TOPICS: [RegExp, string][] = [[/카페/, "카페"], [/미용|헤어/, "미용실"], [/음식|외식|식당/, "식당"], [/헬스|피트니스|필라테스/, "운동 시설"]];
   const story = (() => {
     for (const [re, topic] of STORY_TOPICS) {
@@ -31,55 +39,25 @@ export default function Home() {
     return r ? { topic: r.name, r } : null;
   })();
 
-  const examples = (["open", "contested", "locked"] as Tier[]).map((t) => ({ t, r: pick(t) })).filter((x) => x.r);
-
   return (
     <>
       <section className="hero-band">
-        <div className="hero">
-          <div className="hero-text">
-            <h1>
-              창업하려는 업종,
-              <br />
-              <span className="nw">AI는 이미 1등을 정했을까요?</span>
-            </h1>
-            <p className="lead">
+        <div className="hero-top">
+          <h1>
+            창업하려는 업종,
+            <br />
+            <span className="nw">AI는 이미 1등을 정했을까요?</span>
+          </h1>
+          <div className="hero-lead">
+            <p>
               요즘 손님들은 가게를 AI에게 추천받아요. 빈자리 레이더는 ChatGPT, 네이버 AI 브리핑, Gemini 등 AI 6곳이 실제로
               한 답변을 바탕으로, 업종마다 1위 브랜드가 얼마나 자주 추천되는지 보여줘요.
             </p>
-            <p className="lead">
-              1위가 드물게 나오는 업종일수록 AI 추천에 아직 빈자리가 있다는 뜻이에요. 업종을 고르기 전에 확인해 보세요.
-            </p>
-            {story && (
-              <div className="story" aria-label="사용 예시">
-                <p className="story-title">
-                  <span className="story-tag">예시</span>
-                  {story.topic} 창업을 고민 중이라면
-                </p>
-                <ol className="howto">
-                  <li>
-                    <b>목록에서 &lsquo;{story.r.name}&rsquo;을 찾아요</b>
-                    <span>
-                      AI에게 10번 물으면 1위 브랜드가 {timesText(story.r.leaderRate)} 나와요. 단계는 &lsquo;
-                      {TIER_LABEL[story.r.tier]}&rsquo;이에요.
-                    </span>
-                  </li>
-                  <li>
-                    <b>눌러서 자세히 봐요</b>
-                    <span>AI에게 실제로 한 질문, AI가 추천한 브랜드, AI가 참고한 사이트가 나와요.</span>
-                  </li>
-                  <li>
-                    <b>다음 할 일을 정해요</b>
-                    <span>빈자리가 있으면 AI가 참고하는 사이트에 가게 정보를 쌓고, 강자가 있으면 더 좁은 틈새를 찾아봐요.</span>
-                  </li>
-                </ol>
-                <Link className="story-link" href={`/c/${encodeURIComponent(story.r.key)}`}>
-                  &lsquo;{story.r.name}&rsquo; 자세히 보기
-                </Link>
-              </div>
-            )}
+            <p>1위가 드물게 나오는 업종일수록 AI 추천에 아직 빈자리가 있다는 뜻이에요. 업종을 고르기 전에 확인해 보세요.</p>
           </div>
+        </div>
 
+        <div className="hero-cards">
           {examples.length > 0 && (
             <div className="legend" aria-label="색 읽는 법">
               <p className="legend-title">이렇게 읽어요</p>
@@ -89,7 +67,7 @@ export default function Home() {
                   <li key={t}>
                     <div className="legend-top">
                       <span className={`tag tag-${t}`}>{TIER_LABEL[t]}</span>
-                      <Link href={`/c/${encodeURIComponent(r!.key)}`} className="legend-name">
+                      <Link href={`/c/${encodeURIComponent(r!.key)}`} className="legend-name" scroll={false}>
                         {r!.name}
                       </Link>
                     </div>
@@ -100,6 +78,43 @@ export default function Home() {
                   </li>
                 ))}
               </ul>
+            </div>
+          )}
+
+          {story && (
+            <div className="story" aria-label="사용 예시">
+              <p className="story-title">
+                <span className="story-tag">예시</span>
+                민지 씨가 {story.topic} 창업을 고민할 때
+              </p>
+
+              <ol className="story-steps">
+                <li>
+                  <p className="step-head">목록에서 &lsquo;{story.r.name}&rsquo;을 찾아요</p>
+                  <div className="mini-row" aria-hidden>
+                    <span className="mini-name">
+                      {story.r.name}
+                      <span className={`tag tag-${story.r.tier}`}>{TIER_LABEL[story.r.tier]}</span>
+                    </span>
+                    <Seats rate={story.r.leaderRate} size="sm" />
+                    <span className={`mini-times idx-${story.r.tier}`}>
+                      <small>10번 중</small> {timesText(story.r.leaderRate)}
+                    </span>
+                  </div>
+                </li>
+                <li>
+                  <p className="step-head">눌러서 자세히 봐요</p>
+                  <p className="step-body">AI에게 실제로 한 질문, AI가 추천한 브랜드, AI가 참고한 사이트를 확인해요.</p>
+                </li>
+                <li>
+                  <p className="step-head">다음 할 일을 정해요</p>
+                  <p className="thought">{NEXT_STEP[story.r.tier]}</p>
+                </li>
+              </ol>
+
+              <Link className="story-button" href={`/c/${encodeURIComponent(story.r.key)}`} scroll={false}>
+                &lsquo;{story.r.name}&rsquo; 직접 열어 보기
+              </Link>
             </div>
           )}
         </div>

@@ -11,16 +11,21 @@ export const metadata: Metadata = {
     "AI에게 10번 물었을 때 1위 브랜드가 몇 번 나오는지로, 아직 강자가 없는 업종을 찾아주는 예비 창업자용 도구 (출처: GenRank.com)",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({ children, modal }: { children: React.ReactNode; modal: React.ReactNode }) {
   const sample = isSampleMode();
   return (
     <html lang="ko">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        {/* 제목: IBM Plex Sans KR, 본문: Pretendard */}
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;600;700&display=swap"
+        />
+        <link
+          rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
         />
       </head>
       <body>
@@ -41,6 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </header>
         <main className="wrap">{children}</main>
+        {modal}
         <footer className="site-footer">
           <div className="wrap footer-inner">
             <div>

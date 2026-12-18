@@ -112,7 +112,7 @@ export default function Explorer({ rows, updatedAt }: { rows: Row[]; updatedAt: 
         </li>
         {shown.map((r) => (
           <li key={r.key} className="entry">
-            <Link href={`/c/${encodeURIComponent(r.key)}`}>
+            <Link href={`/c/${encodeURIComponent(r.key)}`} scroll={false}>
               <span className="c-nm">
                 <span className="nm">{r.name}</span>
                 <span className={`tag tag-${r.tier}`}>{TIER_LABEL[r.tier]}</span>
