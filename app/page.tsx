@@ -1,37 +1,79 @@
 import Link from "next/link";
-import { getRows } from "@/lib/data";
+import { getRows, type Row } from "@/lib/data";
+import { TIER_LABEL, type Tier } from "@/lib/opportunity";
 import Explorer from "./components/Explorer";
 import Seats from "./components/Seats";
 
+const TIER_HINT: Record<Tier, string> = {
+  open: "1위도 AI 답변에 드물게 나와요",
+  contested: "여러 브랜드가 자리를 다투고 있어요",
+  locked: "AI가 거의 매번 같은 1위를 추천해요",
+};
+
 export default function Home() {
   const { rows, updatedAt } = getRows();
-  // 첫 화면 예시: 데이터가 충분한 업종 중 빈자리가 가장 많은 곳 (실제 데이터)
-  const example = [...rows].filter((r) => !r.lowData).sort((a, b) => b.index - a.index)[0];
-  const filled = example ? Math.round(example.leaderRate * 10) : 0;
+
+  // 색 읽는 법: 단계마다 실제 업종 하나씩 (데이터가 충분한 것 중 가장 대표적인 것)
+  const pick = (t: Tier): Row | undefined => {
+    const list = rows.filter((r) => r.tier === t && !r.lowData);
+    if (t === "open") return list.sort((a, b) => b.index - a.index)[0];
+    if (t === "locked") return list.sort((a, b) => a.index - b.index)[0];
+    return list.sort((a, b) => Math.abs(a.leaderRate - 0.37) - Math.abs(b.leaderRate - 0.37))[0];
+  };
+  const examples = (["open", "contested", "locked"] as Tier[]).map((t) => ({ t, r: pick(t) })).filter((x) => x.r);
 
   return (
     <>
-      <section className="hero">
-        <div>
-          <h1>AI가 아직 1등을 정하지 못한 업종을 찾아보세요</h1>
-          <p className="lead">
-            손님들은 이제 &ldquo;근처 미용실 추천해 줘&rdquo;를 AI에게 묻습니다. 업종마다 AI에게 10번 물었을 때 1위
-            브랜드가 몇 번 나오는지 세어 보면, 아직 자리가 비어 있는 업종이 보여요.
-          </p>
-        </div>
-        {example && (
-          <div className="example">
-            <p className="what">지금 빈자리가 가장 많은 업종</p>
-            <p className="name">
-              <Link href={`/c/${encodeURIComponent(example.key)}`}>{example.name}</Link>
+      <section className="hero-band">
+        <div className="hero">
+          <div className="hero-text">
+            <h1>창업하려는 업종, AI는 이미 1등을 정했을까요?</h1>
+            <p className="lead">
+              요즘 손님들은 가게를 AI에게 추천받아요. 빈자리 레이더는 ChatGPT, 네이버 AI 브리핑, Gemini 등 AI 6곳이 실제로
+              한 답변을 바탕으로, 업종마다 1위 브랜드가 얼마나 자주 추천되는지 보여줘요.
             </p>
-            <Seats rate={example.leaderRate} size="lg" />
-            <p className="read">
-              AI에게 10번 물으면 1위 브랜드는 <b>{filled}번</b> 나와요. 나머지 <b>{10 - filled}자리</b>는 아직 비어
-              있어요.
+            <p className="lead">
+              1위가 드물게 나오는 업종일수록 AI 추천에 아직 빈자리가 있다는 뜻이에요. 업종을 고르기 전에 확인해 보세요.
             </p>
+            <ol className="howto">
+              <li>
+                <b>업종 찾기</b>
+                <span>관심 있는 업종을 검색하거나 빈자리 많은 순으로 둘러봐요.</span>
+              </li>
+              <li>
+                <b>색으로 읽기</b>
+                <span>칸이 파랄수록 빈자리가 많고, 빨갈수록 강자가 있어요.</span>
+              </li>
+              <li>
+                <b>자세히 보기</b>
+                <span>업종을 누르면 AI별로 어떤 브랜드를 추천했는지 나와요.</span>
+              </li>
+            </ol>
           </div>
-        )}
+
+          {examples.length > 0 && (
+            <div className="legend" aria-label="색 읽는 법">
+              <p className="legend-title">이렇게 읽어요</p>
+              <p className="legend-sub">칸 10개는 AI에게 10번 물었을 때 1위 브랜드가 나온 횟수예요.</p>
+              <ul>
+                {examples.map(({ t, r }) => (
+                  <li key={t}>
+                    <div className="legend-top">
+                      <span className={`tag tag-${t}`}>{TIER_LABEL[t]}</span>
+                      <Link href={`/c/${encodeURIComponent(r!.key)}`} className="legend-name">
+                        {r!.name}
+                      </Link>
+                    </div>
+                    <Seats rate={r!.leaderRate} />
+                    <p className="legend-hint">
+                      10번 중 {Math.round(r!.leaderRate * 10)}번. {TIER_HINT[t]}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
       </section>
 
       {rows.length === 0 ? (

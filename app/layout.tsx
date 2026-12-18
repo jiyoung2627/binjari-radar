@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";
+import Logo from "./components/Logo";
 import { isSampleMode } from "@/lib/genrank";
 
 export const metadata: Metadata = {
@@ -30,12 +31,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <header className="site-header">
           <div className="wrap header-inner">
             <Link href="/" className="logo" aria-label="빈자리 레이더 처음으로">
-              <span className="logo-seats" aria-hidden>
-                <i className="on" />
-                <i />
-                <i />
-              </span>
-              빈자리 레이더
+              <Logo />
+              <span className="logo-word">빈자리 레이더</span>
             </Link>
             <nav>
               <Link href="/method">계산 방법</Link>

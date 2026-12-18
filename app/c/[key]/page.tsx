@@ -94,7 +94,7 @@ export default async function CategoryPage({ params }: Params) {
         </div>
         {m && (
           <div className="big">
-            <b>{indexOf(m.leaderRate)}</b>
+            <b className={tier ? `idx-${tier}` : ""}>{indexOf(m.leaderRate)}</b>
             <span>빈자리 지수 (100점 만점)</span>
           </div>
         )}

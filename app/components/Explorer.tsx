@@ -43,7 +43,7 @@ export default function Explorer({ rows, updatedAt }: { rows: Row[]; updatedAt: 
   }, [rows, q, root, tier, sort, hideLow]);
 
   const tabs: { t: Tier | "all"; n: number; label: string }[] = [
-    { t: "all", n: rows.length, label: "모든 업종" },
+    { t: "all", n: rows.length, label: "전체" },
     { t: "open", n: counts.open, label: TIER_LABEL.open },
     { t: "contested", n: counts.contested, label: TIER_LABEL.contested },
     { t: "locked", n: counts.locked, label: TIER_LABEL.locked },
@@ -51,13 +51,24 @@ export default function Explorer({ rows, updatedAt }: { rows: Row[]; updatedAt: 
 
   return (
     <section aria-label="업종 목록">
-      <div className="tiers" role="group" aria-label="단계로 거르기">
-        {tabs.map(({ t, n, label }) => (
-          <button key={t} className={`tier-tab t-${t}`} aria-pressed={tier === t} onClick={() => setTier(t)}>
-            <b>{n}</b>
-            <span>{label}</span>
-          </button>
-        ))}
+      <div className="overview">
+        <p className="overview-title">
+          지금까지 살펴본 업종 <b>{rows.length}개</b>
+        </p>
+        <div className="dist" aria-hidden>
+          {(["open", "contested", "locked"] as Tier[]).map((t) =>
+            counts[t] ? <span key={t} className={`dist-${t}`} style={{ flexGrow: counts[t] }} /> : null,
+          )}
+        </div>
+        <div className="tiers" role="group" aria-label="단계로 거르기">
+          {tabs.map(({ t, n, label }) => (
+            <button key={t} className={`tier-tab t-${t}`} aria-pressed={tier === t} onClick={() => setTier(t)}>
+              {t !== "all" && <i className={`dot dot-${t}`} aria-hidden />}
+              <span className="tl">{label}</span>
+              <b>{n}개</b>
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="tools">
@@ -105,7 +116,7 @@ export default function Explorer({ rows, updatedAt }: { rows: Row[]; updatedAt: 
               <span className="c-seats">
                 <Seats rate={r.leaderRate} label={`1위 브랜드 언급률 ${Math.round(r.leaderRate * 100)}%`} />
               </span>
-              <span className="c-idx r idx">{r.index}</span>
+              <span className={`c-idx r idx idx-${r.tier}`}>{r.index}</span>
               <span className="c-agree r agree">
                 {r.agree}/{r.aiCount}곳<span className="m-only"> 같은 1위</span>
               </span>

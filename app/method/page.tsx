@@ -27,9 +27,9 @@ export default function Method() {
         <span>빈자리 지수 80: AI에게 10번 물으면 1위 브랜드가 2번 나와요. 8자리가 비어 있어요.</span>
       </div>
       <ul>
-        <li><b>1위 언급률 {p(LOCKED_AT)} 이상</b>: 강자 있음 — AI 답변 두 번 중 한 번 이상 1위가 나와요.</li>
-        <li><b>{p(CONTESTED_AT)} 이상 {p(LOCKED_AT)} 미만</b>: 경쟁 중</li>
-        <li><b>{p(CONTESTED_AT)} 미만</b>: 빈자리 많음 — 1위조차 AI 답변에 드물게 나와요.</li>
+        <li><b>1위 언급률 {p(LOCKED_AT)} 이상</b>: 빨강, 강자 있음 — AI 답변 두 번 중 한 번 이상 1위가 나와요.</li>
+        <li><b>{p(CONTESTED_AT)} 이상 {p(LOCKED_AT)} 미만</b>: 노랑, 경쟁 중</li>
+        <li><b>{p(CONTESTED_AT)} 미만</b>: 파랑, 빈자리 많음 — 1위조차 AI 답변에 드물게 나와요.</li>
       </ul>
 
       <h2>왜 이렇게 계산하나요?</h2>
