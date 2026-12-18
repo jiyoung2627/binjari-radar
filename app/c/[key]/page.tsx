@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GenRankError, friendlyError, getCategories, getCategoryBundle } from "@/lib/genrank";
-import { TIER_LABEL, consensusOf, isExcluded, scoreCategory } from "@/lib/opportunity";
+import { TIER_LABEL, consensusOf, indexOf, isLowData, metricsFromMatrix, tierOf, MIN_TRIALS } from "@/lib/opportunity";
 
-export const revalidate = 21600;
+export const revalidate = 21600; // 상세 데이터는 6시간 캐시
 
 type Params = { params: Promise<{ key: string }> };
 
@@ -17,9 +17,12 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Params) {
   const { key } = await params;
-  const cats = await getCategories().catch(() => []);
-  const c = cats.find((x) => x.key === decodeURIComponent(key));
-  return { title: c ? `${c.name_ko} — 빈자리 레이더` : "빈자리 레이더" };
+  try {
+    const { detail } = await getCategoryBundle(decodeURIComponent(key));
+    return { title: `${detail.category.name_ko} — 빈자리 레이더` };
+  } catch {
+    return { title: "빈자리 레이더" };
+  }
 }
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
@@ -34,9 +37,8 @@ export default async function CategoryPage({ params }: Params) {
   const key = decodeURIComponent(rawKey);
 
   let data;
-  let cats;
   try {
-    [data, cats] = await Promise.all([getCategoryBundle(key), getCategories()]);
+    data = await getCategoryBundle(key);
   } catch (e) {
     if (e instanceof GenRankError && (e.status === 404 || e.status === 410)) notFound();
     return (
@@ -48,11 +50,12 @@ export default async function CategoryPage({ params }: Params) {
   }
 
   const { detail, rankings, matrix } = data;
-  const catRaw = cats.find((c) => c.key === key);
-  const scored = catRaw ? scoreCategory(catRaw) : null;
+  const m = metricsFromMatrix(matrix.surfaces, matrix.rows);
   const consensus = consensusOf(matrix.surfaces, matrix.rows);
   const parent = detail.ancestors[detail.ancestors.length - 1];
   const surfaces = [...matrix.surfaces].sort((a, b) => (a.role === b.role ? 0 : a.role === "scored" ? -1 : 1));
+  const tier = m ? tierOf(m.leaderRate) : null;
+  const leader = [...matrix.rows].sort((a, b) => a.rank - b.rank);
 
   return (
     <>
@@ -62,48 +65,56 @@ export default async function CategoryPage({ params }: Params) {
       </p>
       <div className="detail-head">
         <h1>{detail.category.name_ko}</h1>
-        {scored && !isExcluded(scored) && <span className={`badge tier-${scored.tier}`}>{TIER_LABEL[scored.tier]}</span>}
+        <div>
+          {tier && <span className={`badge tier-${tier}`}>{TIER_LABEL[tier]}</span>}
+          {m && isLowData(m) && <span className="badge low">데이터 적음</span>}
+        </div>
       </div>
 
       <div className="two">
-        {/* 빈자리 지수 */}
         <section className="panel">
           <h2>
             빈자리 지수 <span className="tag tag-calc">이 서비스 계산</span>
           </h2>
-          <p className="desc">상위 3개 브랜드의 GenRank.com 점수 안에서 1위가 차지하는 비중으로 계산했어요.</p>
-          {scored && !isExcluded(scored) ? (
+          <p className="desc">AI 답변 100번 중 1위 브랜드가 나오지 않는 횟수예요. 높을수록 1위가 드물게 등장해요.</p>
+          {m ? (
             <>
-              <div className="big">{scored.index}<span style={{ fontSize: 20, color: "var(--sub)" }}> / 100</span></div>
-              <dl className="kv">
-                <dt>상위 3곳 중 1위 비중</dt>
-                <dd>{pct(scored.topShare)}</dd>
-                <dt>1위 점수 ÷ 2위 점수</dt>
-                <dd>{scored.gap.toFixed(2)}배</dd>
-                <dt>데이터</dt>
-                <dd>질문 {scored.questions}개 · 브랜드 {scored.brands}개</dd>
-              </dl>
+              <div className="big">
+                {indexOf(m.leaderRate)}
+                <span style={{ fontSize: 20, color: "var(--sub)" }}> / 100</span>
+              </div>
+              <div className="meter" aria-label="1위와 2위 브랜드 평균 언급률">
+                <div className="row">
+                  <span>1위 브랜드</span>
+                  <span className="track"><span style={{ width: `${Math.max(2, m.leaderRate * 100)}%` }} /></span>
+                  <b>{pct(m.leaderRate)}</b>
+                </div>
+                <div className="row">
+                  <span>2위 브랜드</span>
+                  <span className="track"><span className="second" style={{ width: `${Math.max(2, m.secondRate * 100)}%` }} /></span>
+                  <b>{pct(m.secondRate)}</b>
+                </div>
+              </div>
+              <p className="desc" style={{ margin: "8px 0 0" }}>
+                AI {m.aiCount}곳의 평균 언급률 · AI 한 곳당 질문 {m.minTrials}번 이상
+                {isLowData(m) ? ` (기준 ${MIN_TRIALS}번 미만이라 숫자가 흔들릴 수 있어요)` : ""}
+              </p>
             </>
           ) : (
-            <p className="verdict">{scored ? `계산하지 않았어요 — ${scored.reason}` : "계산할 정보가 없어요"}</p>
+            <p className="verdict">판단할 데이터가 아직 없어요.</p>
           )}
         </section>
 
-        {/* AI 합의 */}
         <section className="panel">
           <h2>
             AI들의 1위는 같을까? <span className="tag tag-calc">이 서비스 계산</span>
           </h2>
-          <p className="desc">최근 4주 동안 각 AI가 가장 자주 언급한 브랜드가 GenRank.com 1위와 같은지 셌어요.</p>
+          <p className="desc">각 AI가 가장 자주 언급한 브랜드가 GenRank.com 1위 브랜드와 같은지 셌어요.</p>
           <div className="big">
             {consensus.agreeCount}
             <span style={{ fontSize: 20, color: "var(--sub)" }}> / {consensus.aiCount}곳</span>
           </div>
           <p className="verdict">{consensus.label}</p>
-          <dl className="kv">
-            <dt>AI들이 꼽은 1위 종류</dt>
-            <dd>{consensus.distinctTops}가지</dd>
-          </dl>
         </section>
       </div>
 
@@ -112,7 +123,7 @@ export default async function CategoryPage({ params }: Params) {
           AI별로 가장 많이 언급한 브랜드 <span className="tag tag-data">GenRank.com 데이터</span>
         </h2>
         <p className="desc">
-          파란 테두리는 GenRank.com 종합 1위({consensus.leaderName ?? "-"})와 같은 브랜드를 꼽은 AI예요. 언급률 = 언급 횟수 ÷
+          파란 테두리는 GenRank.com 1위({consensus.leaderName ?? "-"})와 같은 브랜드를 꼽은 AI예요. 언급률 = 언급 횟수 ÷
           질문 횟수 (최근 4주).
         </p>
         <div className="ai-grid">
@@ -132,7 +143,7 @@ export default async function CategoryPage({ params }: Params) {
         </h2>
         <p className="desc">
           색이 진할수록 그 AI가 그 브랜드를 자주 언급했어요. &lsquo;참고용&rsquo; AI는 GenRank.com 지수에 반영되지 않아
-          합의 계산에서도 뺐어요.
+          계산에서도 뺐어요.
         </p>
         <div className="table-wrap">
           <table>
@@ -149,7 +160,7 @@ export default async function CategoryPage({ params }: Params) {
               </tr>
             </thead>
             <tbody>
-              {matrix.rows.map((r) => (
+              {leader.map((r) => (
                 <tr key={r.id}>
                   <td>{r.rank}</td>
                   <td>{r.name}</td>
@@ -207,6 +218,7 @@ export default async function CategoryPage({ params }: Params) {
         <b>이렇게 읽어 주세요</b>
         <ul>
           <li>AI가 자주 언급하지 않는다고 실제 시장에 강자가 없다는 뜻은 아니에요. &ldquo;AI 추천 기준으로 본 빈자리&rdquo;예요.</li>
+          <li>전국 단위 질문 기준이에요. 동네마다 AI 추천은 다를 수 있어요.</li>
           <li>이 페이지는 특정 브랜드를 추천하거나 평가하지 않아요.</li>
           <li>
             더 자세한 원본 데이터는{" "}

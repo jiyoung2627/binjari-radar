@@ -1,66 +1,87 @@
 import { describe, expect, it } from "vitest";
-import { consensusOf, isExcluded, scoreCategory, type CategoryInput } from "./opportunity";
+import {
+  consensusOf,
+  eligibleCategories,
+  indexOf,
+  isLowData,
+  metricsFromMatrix,
+  tierOf,
+  type CategoryLite,
+} from "./opportunity";
 
-const base: CategoryInput = {
-  key: "k",
-  name_ko: "테스트",
-  level: 2,
-  parent_key: "p",
-  questions: 20,
-  brands: 10,
-  leaders: [],
-};
-const L = (name: string, score: number) => ({ id: name, slug: name, name, score });
+const surfaces = [
+  { model_id: "m1", name: "AI1", role: "scored" as const, weight: 1 },
+  { model_id: "m2", name: "AI2", role: "scored" as const, weight: 1 },
+  { model_id: "m3", name: "AI3", role: "observed" as const, weight: 0 },
+];
+const row = (name: string, rank: number, m1: number, m2: number, m3: number, trials = 20) => ({
+  id: name,
+  name,
+  rank,
+  cells: [
+    { model_id: "m1", trials, mentions: m1 },
+    { model_id: "m2", trials, mentions: m2 },
+    { model_id: "m3", trials, mentions: m3 },
+  ],
+});
 
-describe("scoreCategory", () => {
-  it("세 브랜드 점수가 같으면 빈자리 지수 100", () => {
-    const r = scoreCategory({ ...base, leaders: [L("a", 5), L("b", 5), L("c", 5)] });
-    expect(isExcluded(r)).toBe(false);
-    if (!isExcluded(r)) expect(r.index).toBe(100);
+describe("metricsFromMatrix", () => {
+  it("1위 언급률은 지수 반영(scored) AI만 평균낸다", () => {
+    const m = metricsFromMatrix(surfaces, [row("A", 1, 16, 4, 20), row("B", 2, 6, 14, 0)])!;
+    expect(m.aiCount).toBe(2);
+    expect(m.leaderRate).toBeCloseTo((0.8 + 0.2) / 2);
+    expect(m.secondRate).toBeCloseTo((0.3 + 0.7) / 2);
+    expect(m.agree).toBe(1); // AI1만 A를 가장 많이 언급
   });
 
-  it("1위가 압도하면 지수가 낮다", () => {
-    const r = scoreCategory({ ...base, leaders: [L("a", 98), L("b", 1), L("c", 1)] });
-    if (!isExcluded(r)) {
-      expect(r.index).toBeLessThan(10);
-      expect(r.tier).toBe("locked");
-    }
+  it("순서가 섞여 와도 rank 1을 1위로 본다", () => {
+    const m = metricsFromMatrix(surfaces, [row("B", 2, 0, 0, 0), row("A", 1, 10, 10, 0)])!;
+    expect(m.leaderRate).toBeCloseTo(0.5);
   });
 
-  it("점수의 절대 크기와 상관없이 비율만 본다 (카테고리 간 점수 직접 비교 안 함)", () => {
-    const a = scoreCategory({ ...base, leaders: [L("a", 6), L("b", 3), L("c", 1)] });
-    const b = scoreCategory({ ...base, leaders: [L("a", 600), L("b", 300), L("c", 100)] });
-    if (!isExcluded(a) && !isExcluded(b)) expect(a.index).toBe(b.index);
+  it("질문 기록이 없는 AI는 빼고, 하나도 없으면 null", () => {
+    const empty = row("A", 1, 0, 0, 0, 0);
+    expect(metricsFromMatrix(surfaces, [empty])).toBeNull();
   });
 
-  it("데이터가 적으면 제외", () => {
-    expect(isExcluded(scoreCategory({ ...base, questions: 3, leaders: [L("a", 1), L("b", 1), L("c", 1)] }))).toBe(true);
-    expect(isExcluded(scoreCategory({ ...base, brands: 2, leaders: [L("a", 1), L("b", 1), L("c", 1)] }))).toBe(true);
-    expect(isExcluded(scoreCategory({ ...base, leaders: [L("a", 1), L("b", 1)] }))).toBe(true);
+  it("질문 횟수가 적으면 데이터 적음", () => {
+    const m = metricsFromMatrix(surfaces, [row("A", 1, 1, 1, 0, 8)])!;
+    expect(isLowData(m)).toBe(true);
+  });
+});
+
+describe("tier / index", () => {
+  it("언급률 기준으로 단계를 나눈다", () => {
+    expect(tierOf(0.1)).toBe("open");
+    expect(tierOf(0.3)).toBe("contested");
+    expect(tierOf(0.6)).toBe("locked");
+  });
+  it("빈자리 지수 = 100 × (1 − 1위 언급률)", () => {
+    expect(indexOf(0.2)).toBe(80);
+    expect(indexOf(1.5)).toBe(0);
   });
 });
 
 describe("consensusOf", () => {
-  const surfaces = [
-    { model_id: "m1", name: "AI1", role: "scored" as const, weight: 1 },
-    { model_id: "m2", name: "AI2", role: "scored" as const, weight: 1 },
-    { model_id: "m3", name: "AI3", role: "observed" as const, weight: 0 },
-  ];
-  const rows = [
-    { id: "a", name: "A", rank: 1, cells: [{ model_id: "m1", trials: 10, mentions: 8 }, { model_id: "m2", trials: 10, mentions: 2 }, { model_id: "m3", trials: 10, mentions: 9 }] },
-    { id: "b", name: "B", rank: 2, cells: [{ model_id: "m1", trials: 10, mentions: 3 }, { model_id: "m2", trials: 10, mentions: 7 }, { model_id: "m3", trials: 10, mentions: 1 }] },
-  ];
-
-  it("scored AI만 세고, 1위와 같은지 판단한다", () => {
-    const c = consensusOf(surfaces, rows);
-    expect(c.aiCount).toBe(2);
-    expect(c.agreeCount).toBe(1);
-    expect(c.distinctTops).toBe(2);
-  });
-
   it("언급이 0인 AI는 판단에서 뺀다", () => {
-    const c = consensusOf(surfaces, rows.map((r) => ({ ...r, cells: r.cells.map((x) => (x.model_id === "m2" ? { ...x, mentions: 0 } : x)) })));
+    const c = consensusOf(surfaces, [row("A", 1, 8, 0, 9), row("B", 2, 3, 0, 1)]);
     expect(c.aiCount).toBe(1);
     expect(c.agreeCount).toBe(1);
+  });
+});
+
+describe("eligibleCategories", () => {
+  const cats: CategoryLite[] = [
+    { key: "svc", name_ko: "서비스", level: 1, parent_key: null, questions: 900, brands: 9000 },
+    { key: "beauty", name_ko: "뷰티 및 미용 서비스", level: 2, parent_key: "svc", questions: 59, brands: 2000 },
+    { key: "hair", name_ko: "미용실", level: 3, parent_key: "beauty", questions: 8, regional_questions: 73, brands: 450 },
+    { key: "tiny", name_ko: "작은 업종", level: 3, parent_key: "beauty", questions: 1, brands: 50 },
+    { key: "ppl", name_ko: "인물", level: 1, parent_key: null, questions: 100, brands: 100 },
+    { key: "pop", name_ko: "팝 아티스트", level: 2, parent_key: "ppl", questions: 5, brands: 80 },
+  ];
+  it("창업 관련 분야의 가장 아래 업종만 고른다", () => {
+    const e = eligibleCategories(cats);
+    expect(e.map((x) => x.key)).toEqual(["hair"]);
+    expect(e[0]).toMatchObject({ parent: "뷰티 및 미용 서비스", root: "서비스", regionalQuestions: 73 });
   });
 });

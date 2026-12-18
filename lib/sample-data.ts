@@ -89,6 +89,7 @@ export function bundle(key: string) {
   };
 
   const max = b.scores[0];
+  const level = 0.12 + 0.6 * r(); // 업종마다 1위가 얼마나 자주 언급되는지 다르게
   const matrix: Matrix = {
     surfaces: SURFACES,
     rows: b.names.slice(0, Math.min(8, top)).map((name, i) => ({
@@ -97,8 +98,8 @@ export function bundle(key: string) {
       rank: i + 1,
       cells: SURFACES.map((s) => {
         const trials = 20;
-        const base = (b.scores[i] / max) * 0.9;
-        const mentions = Math.max(0, Math.min(trials, Math.round(trials * base * (0.3 + r() * 1.2))));
+        const base = (b.scores[i] / max) * level;
+        const mentions = Math.max(0, Math.min(trials, Math.round(trials * base * (0.6 + r() * 0.8))));
         return { model_id: s.model_id, trials, mentions };
       }),
     })),

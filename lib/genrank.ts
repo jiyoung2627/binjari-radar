@@ -1,6 +1,6 @@
 import "server-only"; // 이 파일이 브라우저 코드에 섞이면 빌드가 실패한다 → API 키 노출 방지
 
-import type { CategoryInput, MatrixRow, Surface } from "./opportunity";
+import type { CategoryLite, MatrixRow, Surface } from "./opportunity";
 import * as sample from "./sample-data";
 import { GenRankError } from "./errors";
 
@@ -42,7 +42,11 @@ async function get<T>(path: string, params: Record<string, string | number> = {}
 
 /* ---------- 카테고리 목록 (요청 1번으로 전체) ---------- */
 
-export type CategoryRaw = CategoryInput & { name_en?: string; geo_mode?: string };
+export type CategoryRaw = CategoryLite & {
+  name_en?: string;
+  geo_mode?: string | null;
+  leaders?: { id: string; slug: string; name: string; score: number }[];
+};
 
 export async function getCategories(): Promise<CategoryRaw[]> {
   if (isSampleMode()) return sample.categories;

@@ -1,0 +1,41 @@
+# 매일 아침(월~토) 업종 지표를 이어서 계산하고, 바뀐 결과를 저장소에 저장한다.
+# 저장되면 Vercel이 자동으로 다시 배포한다.
+# 일요일은 GenRank API가 기본 한도로 돌아가므로 쉰다.
+name: 업종 지표 계산
+
+on:
+  schedule:
+    - cron: "17 1 * * 1-6" # 한국 시간 오전 10시 17분
+  workflow_dispatch: {} # Actions 탭에서 직접 실행도 가능
+
+permissions:
+  contents: write
+
+concurrency:
+  group: metrics
+  cancel-in-progress: false
+
+jobs:
+  compute:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 지표 계산
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: node --experimental-strip-types scripts/compute-metrics.mts
+      - name: 결과 저장
+        run: |
+          if git diff --quiet -- data/metrics.json; then
+            echo "바뀐 내용 없음"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/metrics.json
+          git commit -m "업종 지표 자동 갱신"
+          git push

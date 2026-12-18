@@ -45,7 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </a>
             </p>
             <p>
-              브랜드 순위와 AI별 언급 횟수는 GenRank.com 데이터입니다. <b>빈자리 지수</b>와 <b>AI 합의 판단</b>은 이
+              브랜드 순위와 AI별 언급 횟수는 GenRank.com 데이터입니다. <b>빈자리 지수</b>와 <b>AI 1위 일치</b>은 이
               서비스가 그 데이터로 직접 계산한 값이며 GenRank.com의 공식 지표가 아닙니다. GenRank.com은 이 서비스나 특정
               브랜드를 보증하지 않으며, 이 서비스도 특정 브랜드를 추천하거나 평가하지 않습니다.
             </p>
