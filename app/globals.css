@@ -6,13 +6,13 @@
   --ink: #17201d;
   --sub: #5a6662;
   --line: #d9dedc;
-  --open: #2f7be0;
+  --open: #86b5f0;
   --open-ink: #1d5fb8;
   --open-soft: #e6f0fc;
-  --contested: #f2b705;
+  --contested: #f6d46e;
   --contested-ink: #8a6400;
   --contested-soft: #fdf3d3;
-  --locked: #e0473a;
+  --locked: #f29a90;
   --locked-ink: #b8322a;
   --locked-soft: #fde6e3;
   --band: #eef4fc;
@@ -65,7 +65,7 @@ nav a:hover { color: var(--ink); }
 .hero .lead { font-size: 17px; color: #34413d; margin: 0 0 12px; max-width: 34em; }
 .howto { list-style: none; counter-reset: step; margin: 28px 0 0; padding: 0; display: grid; gap: 12px; }
 .howto li { counter-increment: step; display: grid; grid-template-columns: 30px 1fr; column-gap: 12px; align-items: baseline; }
-.howto li::before { content: counter(step); grid-row: span 2; width: 30px; height: 30px; border-radius: 50%; background: var(--open); color: #fff; font-weight: 600; font-size: 15px; display: grid; place-items: center; align-self: start; }
+.howto li::before { content: counter(step); grid-row: span 2; width: 30px; height: 30px; border-radius: 50%; background: #2f7be0; color: #fff; font-weight: 600; font-size: 15px; display: grid; place-items: center; align-self: start; }
 .howto b { font-weight: 600; }
 .howto span { color: var(--sub); font-size: 15px; }
 .legend { background: var(--paper); border-radius: 12px; padding: 24px 24px 8px; box-shadow: 0 0 0 1px #dbe6f5; }
