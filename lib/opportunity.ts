@@ -25,7 +25,8 @@ export const CONTESTED_AT = 0.25;
 export const MIN_TRIALS = 16;
 
 /** 창업과 관련 있는 최상위 분류만 다룬다 (인물·콘텐츠 등은 제외) */
-export const ALLOWED_ROOTS = ["서비스", "제품", "소프트웨어 및 디지털 제품", "장소 및 위치"];
+export const ALLOWED_ROOTS = ["서비스", "제품", "소프트웨어 및 디지털 제품"];
+// "장소 및 위치"는 국가·도시·해변처럼 창업 업종이 아닌 항목이 섞여 있어 제외
 /** 업종으로 다룰 최소 조건 */
 export const MIN_QUESTIONS = 3;
 export const MIN_BRANDS = 5;
