@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Seats from "../components/Seats";
 import { ALLOWED_ROOTS, CONTESTED_AT, LOCKED_AT, MIN_BRANDS, MIN_QUESTIONS, MIN_TRIALS } from "@/lib/opportunity";
 
 export const metadata = { title: "계산 방법 — 빈자리 레이더" };
@@ -21,9 +22,10 @@ export default function Method() {
       <code className="formula">{`AI별 언급률 = 1위 브랜드 언급 횟수 ÷ 그 AI에게 한 질문 횟수   (최근 4주)
 1위 언급률  = AI별 언급률의 단순 평균
 빈자리 지수 = 100 × (1 − 1위 언급률)`}</code>
-      <p>
-        예를 들어 빈자리 지수가 80이면, AI 답변 100번 중 1위 브랜드가 20번만 나왔다는 뜻이에요.
-      </p>
+      <div className="seat-demo">
+        <Seats rate={0.2} />
+        <span>빈자리 지수 80: AI에게 10번 물으면 1위 브랜드가 2번 나와요. 8자리가 비어 있어요.</span>
+      </div>
       <ul>
         <li><b>1위 언급률 {p(LOCKED_AT)} 이상</b>: 강자 있음 — AI 답변 두 번 중 한 번 이상 1위가 나와요.</li>
         <li><b>{p(CONTESTED_AT)} 이상 {p(LOCKED_AT)} 미만</b>: 경쟁 중</li>
