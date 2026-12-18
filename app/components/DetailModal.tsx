@@ -33,8 +33,7 @@ export default function DetailModal({ children }: { children: React.ReactNode })
       }}
     >
       <div className="sheet-inner detail-sheet">
-        <div className="sheet-head sheet-head-bare">
-          <span className="sheet-kicker">업종 자세히 보기</span>
+        <div className="sheet-float">
           <button type="button" className="sheet-close" onClick={close}>
             <CloseIcon />
             닫기

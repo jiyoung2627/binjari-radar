@@ -11,7 +11,7 @@ export default function HeroBackdrop() {
       {Array.from({ length: COLS * ROWS }, (_, i) => {
         // 겹치지 않는 간단한 규칙으로 일부 칸만 켜지게 (매번 같은 무늬)
         const lit = (i * 37) % 11 === 0 || (i * 53) % 17 === 0;
-        const delay = ((i * 97) % 60) / 10; // 0~6초
+        const delay = ((i * 97) % 36) / 10; // 0~3.6초
         return <i key={i} className={lit ? "lit" : undefined} style={lit ? { animationDelay: `${delay}s` } : undefined} />;
       })}
     </div>

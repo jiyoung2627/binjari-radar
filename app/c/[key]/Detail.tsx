@@ -100,17 +100,21 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
       </p>
 
       <header className="d-head">
-        <div>
-          <h1>{detail.category.name_ko}</h1>
-          {m ? <p className="read">{readable(m.leaderRate, detail.category.name_ko, rows[0]?.name)}</p> : <p className="read">판단할 데이터가 아직 없어요.</p>}
-          <p style={{ margin: "14px 0 0" }}>
-            {tier && <span className={`tag tag-${tier}`} style={{ marginLeft: 0 }}>{TIER_LABEL[tier]}</span>}
+        <div className="d-main">
+          <h1>
+            {detail.category.name_ko}
+            {tier && <span className={`tag tag-${tier}`}>{TIER_LABEL[tier]}</span>}
             {m && isLowData(m) && <span className="tag tag-low">데이터 적음</span>}
-          </p>
+          </h1>
+          {m ? (
+            <p className="read">{readable(m.leaderRate, detail.category.name_ko, rows[0]?.name)}</p>
+          ) : (
+            <p className="read">판단할 데이터가 아직 없어요.</p>
+          )}
         </div>
         {m && (
-          <div className="big">
-            <span>10번 물었을 때 1등 브랜드 추천</span>
+          <div className={`score score-${tier}`}>
+            <span className="score-label">AI에게 10번 물었을 때 1등 브랜드 추천</span>
             <b className={tier ? `idx-${tier}` : ""}>{timesText(m.leaderRate)}</b>
             <Seats rate={m.leaderRate} />
           </div>
