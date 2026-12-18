@@ -3,17 +3,18 @@ import { getRows, type Row } from "@/lib/data";
 import { TIER_LABEL, timesText, type Tier } from "@/lib/opportunity";
 import Explorer from "./components/Explorer";
 import Seats from "./components/Seats";
+import SeatKey from "./components/SeatKey";
 
 const TIER_HINT: Record<Tier, string> = {
-  open: "1위도 AI 답변에 드물게 나와요",
-  contested: "여러 브랜드가 자리를 다투고 있어요",
-  locked: "AI가 거의 매번 같은 1위를 추천해요",
+  open: "1등 브랜드도 드물게 추천돼요",
+  contested: "여러 브랜드가 엇비슷하게 추천돼요",
+  locked: "1등 브랜드가 거의 매번 추천돼요",
 };
 
 const NEXT_STEP: Record<Tier, string> = {
-  open: "“아직 자리가 비어 있네. AI가 참고하는 지도·블로그에 가게 소개부터 올려 둬야겠다.”",
+  open: "“1등도 자주 추천되지 않네. AI가 참고하는 지도·블로그에 가게 소개부터 올려 둬야겠다.”",
   contested: "“엇비슷하게 경쟁 중이구나. 우리 가게만의 차별점을 분명히 해야겠다.”",
-  locked: "“1위가 거의 다 가져가네. 더 좁은 분야나 다른 동네를 찾아봐야겠다.”",
+  locked: "“1등이 추천을 거의 다 가져가네. 더 좁은 분야나 다른 동네를 찾아봐야겠다.”",
 };
 
 export default function Home() {
@@ -51,9 +52,9 @@ export default function Home() {
           <div className="hero-lead">
             <p>
               요즘 손님들은 가게를 AI에게 추천받아요. 빈자리 레이더는 ChatGPT, 네이버 AI 브리핑, Gemini 등 AI 6곳이 실제로
-              한 답변을 바탕으로, 업종마다 1위 브랜드가 얼마나 자주 추천되는지 보여줘요.
+              한 답변을 바탕으로, 업종마다 1등 브랜드가 얼마나 자주 추천되는지 보여줘요.
             </p>
-            <p>1위가 드물게 나오는 업종일수록 AI 추천에 아직 빈자리가 있다는 뜻이에요. 업종을 고르기 전에 확인해 보세요.</p>
+            <p>1등도 드물게 추천되는 업종일수록 새로 시작하는 가게에도 기회가 있어요. 업종을 고르기 전에 확인해 보세요.</p>
           </div>
         </div>
 
@@ -61,7 +62,8 @@ export default function Home() {
           {examples.length > 0 && (
             <div className="legend" aria-label="색 읽는 법">
               <p className="legend-title">이렇게 읽어요</p>
-              <p className="legend-sub">칸 10개는 AI에게 10번 물었을 때 1위 브랜드가 나온 횟수예요.</p>
+              <p className="legend-sub">손님이 AI에게 10번 추천을 물었을 때, 1등 브랜드가 추천된 만큼 칸이 차요.</p>
+              <SeatKey />
               <ul>
                 {examples.map(({ t, r }) => (
                   <li key={t}>
@@ -85,12 +87,12 @@ export default function Home() {
             <div className="story" aria-label="사용 예시">
               <p className="story-title">
                 <span className="story-tag">예시</span>
-                민지 씨가 {story.topic} 창업을 고민할 때
+                {story.topic} 창업을 고민 중이라면 이렇게 써 보세요
               </p>
 
               <ol className="story-steps">
                 <li>
-                  <p className="step-head">목록에서 &lsquo;{story.r.name}&rsquo;을 찾아요</p>
+                  <p className="step-head">목록에서 찾아요: &lsquo;{story.r.name}&rsquo;</p>
                   <div className="mini-row" aria-hidden>
                     <span className="mini-name">
                       {story.r.name}

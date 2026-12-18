@@ -6,6 +6,7 @@ import type { Row } from "@/lib/data";
 import { TIER_LABEL, timesText, type Tier } from "@/lib/opportunity";
 import Seats from "./Seats";
 import MethodButton from "./MethodButton";
+import SeatKey from "./SeatKey";
 
 type Sort = "open" | "locked" | "data";
 
@@ -104,11 +105,19 @@ export default function Explorer({ rows, updatedAt }: { rows: Row[]; updatedAt: 
         </label>
       </div>
 
+      <div className="list-intro">
+        <p>
+          손님이 AI에게 이 업종을 추천해 달라고 <b>10번</b> 물었을 때, <b>1등 브랜드가 몇 번 추천되는지</b>예요. 적을수록
+          다른 가게에 기회가 많아요.
+        </p>
+        <SeatKey />
+      </div>
+
       <ol className="ledger" aria-label={`업종 ${shown.length}개`}>
         <li className="ledger-head" aria-hidden>
           <span>업종</span>
-          <span>AI에게 10번 물었을 때 1위 브랜드가 나온 자리</span>
-          <span className="r">1위 브랜드 등장</span>
+          <span>AI에게 10번 물었을 때</span>
+          <span className="r">1등 브랜드 추천</span>
         </li>
         {shown.map((r) => (
           <li key={r.key} className="entry">
@@ -120,7 +129,7 @@ export default function Explorer({ rows, updatedAt }: { rows: Row[]; updatedAt: 
                 <span className="pr">{r.parent}</span>
               </span>
               <span className="c-seats">
-                <Seats rate={r.leaderRate} label={`1위 브랜드 언급률 ${Math.round(r.leaderRate * 100)}%`} />
+                <Seats rate={r.leaderRate} label={`10번 중 1등 브랜드 추천 ${timesText(r.leaderRate)}`} />
               </span>
               <span className={`c-idx r times idx-${r.tier}`}>
                 <small>10번 중</small> {timesText(r.leaderRate)}
@@ -132,8 +141,8 @@ export default function Explorer({ rows, updatedAt }: { rows: Row[]; updatedAt: 
       </ol>
 
       <p className="list-note">
-        10번 중 몇 번인지와 단계 구분은 이 서비스가 GenRank.com 데이터로 계산한 값이에요. 적게 나올수록 빈자리가
-        많아요. <MethodButton>계산 방법 보기</MethodButton>
+        실제로는 AI 6곳에 4주 동안 수십 번 물은 결과를 10번 기준으로 바꾼 값이에요. 횟수와 단계 구분은 이 서비스가
+        GenRank.com 데이터로 계산했어요. <MethodButton>계산 방법 보기</MethodButton>
         {updatedAt && <> (마지막 계산 {new Date(updatedAt).toLocaleDateString("ko-KR")})</>}
       </p>
     </section>

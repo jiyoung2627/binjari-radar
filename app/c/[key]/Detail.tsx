@@ -6,34 +6,36 @@ import Seats from "../../components/Seats";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
-/** 1위 언급률을 사람이 읽기 쉬운 한 문장으로 */
-function readable(rate: number) {
+/** 손님 입장의 한 문장: 1등 브랜드가 10번 중 몇 번 추천되는지 */
+function readable(rate: number, category: string, leader?: string) {
   const n = timesInTen(rate);
-  if (n <= 0) return "AI에게 10번 물어도 1위 브랜드는 한 번 나올까 말까 해요. 자리가 거의 다 비어 있어요.";
-  if (n >= 10) return "AI에게 물을 때마다 거의 항상 1위 브랜드가 나와요.";
-  return `AI에게 10번 물으면 1위 브랜드는 ${n}번 나와요. 나머지 ${10 - n}자리는 아직 비어 있어요.`;
+  const who = leader ? `1등 브랜드 ‘${leader}’` : "1등 브랜드";
+  const ask = `AI에게 ‘${category}’ 추천을 10번 물으면`;
+  if (n <= 0) return `${ask} ${who} 추천은 1번도 안 될 만큼 드물어요. 다른 브랜드에 기회가 많아요.`;
+  if (n >= 10) return `${ask} 매번 ${who} 추천이 나와요.`;
+  return `${ask} ${who} 추천은 ${n}번이에요. 나머지 ${10 - n}번은 다른 브랜드에 기회가 있어요.`;
 }
 
 /** 단계별로 예비 창업자가 해 볼 수 있는 것 (단정하지 않는 표현) */
 const GUIDE: Record<Tier, { title: string; points: string[] }> = {
   open: {
-    title: "AI 추천에 아직 자리가 많은 업종이에요",
+    title: "AI 추천에 아직 기회가 많은 업종이에요",
     points: [
-      "1위 브랜드도 AI 답변에 드물게 나와서, 새로 시작하는 가게가 추천에 들어갈 틈이 있을 수 있어요.",
+      "1등 브랜드도 드물게 추천돼서, 새로 시작하는 가게가 추천에 들어갈 틈이 있을 수 있어요.",
       "아래 'AI가 참고한 사이트'에 가게 소개와 후기를 꾸준히 쌓아 두면 AI가 찾아낼 가능성을 높일 수 있어요.",
       "AI에게 실제로 물어본 질문을 보고, 손님이 어떤 말로 찾는지 가게 소개에 반영해 보세요.",
     ],
   },
   contested: {
-    title: "여러 브랜드가 자리를 다투는 업종이에요",
+    title: "여러 브랜드가 엇비슷하게 추천되는 업종이에요",
     points: [
-      "1위가 확실히 굳어지지 않아서, 분명한 차별점이 있으면 비집고 들어갈 여지가 있어요.",
+      "1등이 확실히 굳어지지 않아서, 분명한 차별점이 있으면 비집고 들어갈 여지가 있어요.",
       "아래 브랜드별 언급률을 보고 AI마다 누구를 더 추천하는지 비교해 보세요.",
       "AI가 참고한 사이트에서 경쟁 브랜드들이 어디에 소개되어 있는지 확인해 보세요.",
     ],
   },
   locked: {
-    title: "1위가 AI 추천을 거의 차지한 업종이에요",
+    title: "1등 브랜드가 AI 추천을 거의 차지한 업종이에요",
     points: [
       "같은 방식으로 경쟁하면 AI 추천에 들어가기 어려울 수 있어요.",
       "더 좁은 세부 업종이나 특정 지역, 특정 손님층을 노리는 방법을 생각해 보세요.",
@@ -100,7 +102,7 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
       <header className="d-head">
         <div>
           <h1>{detail.category.name_ko}</h1>
-          {m ? <p className="read">{readable(m.leaderRate)}</p> : <p className="read">판단할 데이터가 아직 없어요.</p>}
+          {m ? <p className="read">{readable(m.leaderRate, detail.category.name_ko, rows[0]?.name)}</p> : <p className="read">판단할 데이터가 아직 없어요.</p>}
           <p style={{ margin: "14px 0 0" }}>
             {tier && <span className={`tag tag-${tier}`} style={{ marginLeft: 0 }}>{TIER_LABEL[tier]}</span>}
             {m && isLowData(m) && <span className="tag tag-low">데이터 적음</span>}
@@ -108,7 +110,7 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
         </div>
         {m && (
           <div className="big">
-            <span>AI에게 10번 물었을 때 1위 브랜드</span>
+            <span>10번 물었을 때 1등 브랜드 추천</span>
             <b className={tier ? `idx-${tier}` : ""}>{timesText(m.leaderRate)}</b>
             <Seats rate={m.leaderRate} />
           </div>
@@ -152,7 +154,7 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
       {m && (
         <section className="block">
           <h2>
-            1위와 2위가 차지한 자리<span className="who-made">이 서비스 계산</span>
+            1등과 2등 브랜드가 추천된 횟수<span className="who-made">이 서비스 계산</span>
           </h2>
           <p className="desc">
             지수에 반영되는 AI {m.aiCount}곳에 최근 4주 동안 물은 결과의 평균이에요. AI 한 곳당 질문은 {m.minTrials}번
@@ -161,13 +163,13 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
           </p>
           <div className="compare">
             <div className="row">
-              <span className="lbl">1위 <b>{rows[0]?.name}</b></span>
+              <span className="lbl">1등 <b>{rows[0]?.name}</b></span>
               <Seats rate={m.leaderRate} />
               <span className="val">{timesText(m.leaderRate)} <small>({pct(m.leaderRate)})</small></span>
             </div>
             {rows[1] && (
               <div className="row second">
-                <span className="lbl">2위 <b>{rows[1].name}</b></span>
+                <span className="lbl">2등 <b>{rows[1].name}</b></span>
                 <Seats rate={m.secondRate} />
                 <span className="val">{timesText(m.secondRate)} <small>({pct(m.secondRate)})</small></span>
               </div>
@@ -181,17 +183,17 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
           AI마다 다르게 볼까?<span className="who-made">이 서비스 계산</span>
         </h2>
         <p className="desc">
-          {consensus.label}. AI {consensus.aiCount}곳 중 {consensus.agreeCount}곳이 GenRank.com 1위 브랜드를 가장 많이
-          언급했어요.
+          {consensus.label}. AI {consensus.aiCount}곳 중 {consensus.agreeCount}곳이 1등 브랜드를 가장 많이
+          추천했어요.
         </p>
         <ul className="ai-list">
           {perAi.map((p) => (
             <li key={p.modelId}>
               <span className="ai-name">{p.aiName}</span>
-              <Seats rate={p.leaderRate} size="sm" label={`${p.aiName}에서 1위 브랜드 언급률 ${pct(p.leaderRate)}`} />
+              <Seats rate={p.leaderRate} size="sm" label={`${p.aiName}에서 1등 브랜드 추천 ${timesText(p.leaderRate)}`} />
               <span className="ai-pick">
                 {p.agreesWithLeader ? (
-                  <span className="same">1위와 같은 브랜드를 가장 많이 언급</span>
+                  <span className="same">1등 브랜드를 가장 많이 추천</span>
                 ) : (
                   <>
                     가장 많이 언급: <b>{p.topBrands.join(", ")}</b> ({pct(p.topRate)})

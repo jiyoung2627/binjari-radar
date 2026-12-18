@@ -168,8 +168,8 @@ export function consensusOf(surfaces: Surface[], rows: MatrixRow[]): Consensus {
 
   let label: string;
   if (aiCount === 0) label = "판단할 데이터가 부족해요";
-  else if (agreeCount === aiCount) label = "AI들이 한목소리로 같은 1위를 꼽아요";
-  else if (agreeCount / aiCount >= 0.5) label = "대부분의 AI가 같은 1위를 꼽지만 이견도 있어요";
+  else if (agreeCount === aiCount) label = "AI들이 한목소리로 같은 1등을 꼽아요";
+  else if (agreeCount / aiCount >= 0.5) label = "대부분의 AI가 같은 1등을 꼽지만 이견도 있어요";
   else label = "AI마다 가장 많이 언급하는 브랜드가 달라요";
 
   return { leaderName: leader?.name ?? null, picks, agreeCount, aiCount, label };
