@@ -553,3 +553,5 @@ main { animation: fade-in 260ms ease-out both; }
 .tier-tab[aria-pressed="true"] .dot { animation: dot-pop 300ms ease; }
 /* 목록 머리줄: 조금 크게, 조금 진하게 */
 .ledger-head { font-size: 14.5px; font-weight: 600; color: #3d4a45; }
+/* 업종 수 숫자를 아주 조금 아래로 */
+.ov-num { position: relative; top: 5px; }
