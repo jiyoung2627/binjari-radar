@@ -51,8 +51,11 @@ export default function Home() {
               1위가 드물게 나오는 업종일수록 AI 추천에 아직 빈자리가 있다는 뜻이에요. 업종을 고르기 전에 확인해 보세요.
             </p>
             {story && (
-              <div className="story">
-                <p className="story-title">예를 들어 {story.topic} 창업을 고민 중이라면</p>
+              <div className="story" aria-label="사용 예시">
+                <p className="story-title">
+                  <span className="story-tag">예시</span>
+                  {story.topic} 창업을 고민 중이라면
+                </p>
                 <ol className="howto">
                   <li>
                     <b>목록에서 &lsquo;{story.r.name}&rsquo;을 찾아요</b>

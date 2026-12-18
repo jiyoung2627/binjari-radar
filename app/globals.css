@@ -270,8 +270,9 @@ html.no-scroll { overflow: hidden; }
   .sources li { grid-template-columns: 1.6em minmax(0, 1fr) auto; }
   .sources .src-count { grid-column: 2 / -1; }
 }
-.story { margin-top: 26px; background: rgba(255,255,255,0.7); border-radius: var(--r-md); padding: 18px 20px; box-shadow: 0 0 0 1px #d3ece2; }
-.story-title { margin: 0; font-weight: 600; font-size: 16px; }
+.story { margin-top: 26px; background: rgba(255,255,255,0.55); border-radius: var(--r-md); padding: 18px 20px; border: 1.5px dashed #a9dcc8; }
+.story-title { margin: 0; font-weight: 600; font-size: 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.story-tag { font-size: 12px; font-weight: 600; color: var(--open-ink); background: var(--open-soft); border-radius: var(--r-tag); padding: 2px 8px; }
 .story .howto { margin-top: 14px; }
 .story-link { display: inline-block; margin-top: 14px; font-weight: 600; font-size: 15px; }
 
