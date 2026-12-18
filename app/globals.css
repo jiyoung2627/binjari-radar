@@ -48,7 +48,7 @@ a:hover { text-decoration-color: var(--ink); }
 .sample-banner { margin: 0; background: var(--ink); color: #fff; text-align: center; font-size: 14px; padding: 8px 16px; }
 .site-header { border-bottom: 1px solid var(--line); background: var(--paper); }
 .header-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
-.logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+.logo { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; }
 .logo-word { font-weight: 700; font-size: 19px; letter-spacing: -0.03em; }
 nav a { font-size: 15px; font-weight: 500; text-decoration: none; color: var(--sub); }
 nav a:hover { color: var(--ink); }
