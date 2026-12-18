@@ -5,9 +5,9 @@ export default function Logo({ size = 15 }: { size?: number }) {
   const r = size * 0.32;
   return (
     <svg width={w} height={size} viewBox={`0 0 ${w} ${size}`} aria-hidden focusable="false">
-      <rect x="0" y="0" width={size} height={size} rx={r} fill="#2f7be0" />
-      <rect x={size + gap} y="0" width={size} height={size} rx={r} fill="#d6e5fa" />
-      <rect x={(size + gap) * 2} y="0" width={size} height={size} rx={r} fill="#d6e5fa" />
+      <rect x="0" y="0" width={size} height={size} rx={r} fill="#3fb893" />
+      <rect x={size + gap} y="0" width={size} height={size} rx={r} fill="#d2efe4" />
+      <rect x={(size + gap) * 2} y="0" width={size} height={size} rx={r} fill="#d2efe4" />
     </svg>
   );
 }

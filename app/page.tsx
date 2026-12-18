@@ -42,7 +42,7 @@ export default function Home() {
               </li>
               <li>
                 <b>색으로 읽기</b>
-                <span>칸이 파랄수록 빈자리가 많고, 빨갈수록 강자가 있어요.</span>
+                <span>칸이 초록일수록 빈자리가 많고, 빨갈수록 강자가 있어요.</span>
               </li>
               <li>
                 <b>자세히 보기</b>

@@ -6,16 +6,16 @@
   --ink: #17201d;
   --sub: #5a6662;
   --line: #d9dedc;
-  --open: #86b5f0;
-  --open-ink: #1d5fb8;
-  --open-soft: #e6f0fc;
+  --open: #8fd8bf;
+  --open-ink: #0f7a5f;
+  --open-soft: #e0f5ed;
   --contested: #f6d46e;
   --contested-ink: #8a6400;
   --contested-soft: #fdf3d3;
   --locked: #f29a90;
   --locked-ink: #b8322a;
   --locked-soft: #fde6e3;
-  --band: #eef4fc;
+  --band: #ebf7f2;
   --seat-empty: #c9d1ce;
   --font: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
 }
@@ -59,16 +59,16 @@ nav a:hover { color: var(--ink); }
 .disclaimer { margin: 0; font-size: 13px; line-height: 1.7; color: var(--sub); max-width: 64ch; }
 
 /* 첫 화면 */
-.hero-band { margin: 0 calc(50% - 50vw); padding: 0 calc(50vw - 50%); background: var(--band); border-bottom: 1px solid #dbe6f5; }
+.hero-band { margin: 0 calc(50% - 50vw); padding: 0 calc(50vw - 50%); background: var(--band); border-bottom: 1px solid #d3ece2; }
 .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 56px; align-items: start; padding: 56px 0 56px; }
 .hero h1 { font-size: clamp(30px, 4.4vw, 46px); line-height: 1.2; letter-spacing: -0.035em; font-weight: 700; margin: 0 0 20px; }
 .hero .lead { font-size: 17px; color: #34413d; margin: 0 0 12px; max-width: 34em; }
 .howto { list-style: none; counter-reset: step; margin: 28px 0 0; padding: 0; display: grid; gap: 12px; }
 .howto li { counter-increment: step; display: grid; grid-template-columns: 30px 1fr; column-gap: 12px; align-items: baseline; }
-.howto li::before { content: counter(step); grid-row: span 2; width: 30px; height: 30px; border-radius: 50%; background: #2f7be0; color: #fff; font-weight: 600; font-size: 15px; display: grid; place-items: center; align-self: start; }
+.howto li::before { content: counter(step); grid-row: span 2; width: 30px; height: 30px; border-radius: 50%; background: #1f9c7a; color: #fff; font-weight: 600; font-size: 15px; display: grid; place-items: center; align-self: start; }
 .howto b { font-weight: 600; }
 .howto span { color: var(--sub); font-size: 15px; }
-.legend { background: var(--paper); border-radius: 12px; padding: 24px 24px 8px; box-shadow: 0 0 0 1px #dbe6f5; }
+.legend { background: var(--paper); border-radius: 12px; padding: 24px 24px 8px; box-shadow: 0 0 0 1px #d3ece2; }
 .legend-title { font-weight: 600; font-size: 17px; margin: 0; }
 .legend-sub { font-size: 14px; color: var(--sub); margin: 4px 0 8px; }
 .legend ul { list-style: none; margin: 0; padding: 0; }
