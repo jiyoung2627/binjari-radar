@@ -7,11 +7,11 @@ const colorsOf = (rate: number) => [...renderToStaticMarkup(createElement(Seats,
 const RED = SEAT_COLORS.slice(5), YELLOW = SEAT_COLORS.slice(2, 5), FIRST = SEAT_COLORS.slice(0, 2);
 
 describe("좌석 색이 단계와 맞는지", () => {
-  it("강자 있음(50% 이상)이면 빨간 칸이 하나는 있다", () => {
-    for (const r of [0.5, 0.52, 0.54, 0.7, 1]) expect(colorsOf(r).some((c) => RED.includes(c))).toBe(true);
+  it("강자 있음(45% 이상)이면 빨간 칸이 하나는 있다", () => {
+    for (const r of [0.45, 0.5, 0.54, 0.7, 1]) expect(colorsOf(r).some((c) => RED.includes(c))).toBe(true);
   });
   it("경쟁 중이면 빨간 칸이 없고 노란 칸이 있다", () => {
-    for (const r of [0.25, 0.3, 0.44, 0.49]) {
+    for (const r of [0.25, 0.3, 0.4, 0.44]) {
       const c = colorsOf(r);
       expect(c.some((x) => RED.includes(x))).toBe(false);
       expect(c.some((x) => YELLOW.includes(x))).toBe(true);

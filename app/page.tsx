@@ -4,11 +4,12 @@ import { TIER_LABEL, timesText, type Tier } from "@/lib/opportunity";
 import Explorer from "./components/Explorer";
 import Seats from "./components/Seats";
 import SeatKey from "./components/SeatKey";
+import HeroBackdrop from "./components/HeroBackdrop";
 
-const TIER_HINT: Record<Tier, string> = {
-  open: "1등 브랜드도 드물게 추천돼요",
-  contested: "여러 브랜드가 엇비슷하게 추천돼요",
-  locked: "1등 브랜드가 거의 매번 추천돼요",
+const TIER_RANGE: Record<Tier, string> = {
+  open: "10번 중 0~2번: 1등도 드물게 추천돼요",
+  contested: "10번 중 3~4번: 여러 브랜드가 엇비슷해요",
+  locked: "10번 중 5번 이상: 1등이 자주 추천돼요",
 };
 
 const NEXT_STEP: Record<Tier, string> = {
@@ -43,6 +44,7 @@ export default function Home() {
   return (
     <>
       <section className="hero-band">
+        <HeroBackdrop />
         <div className="hero-top">
           <h1>
             <span>창업하려는 업종,</span>
@@ -60,23 +62,31 @@ export default function Home() {
 
         <div className="hero-cards">
           {examples.length > 0 && (
-            <div className="legend" aria-label="색 읽는 법">
+            <div className="legend" aria-label="읽는 법">
               <p className="legend-title">이렇게 읽어요</p>
+
+              <p className="legend-h">칸 10개의 뜻</p>
               <p className="legend-sub">손님이 AI에게 10번 추천을 물었을 때, 1등 브랜드가 추천된 만큼 칸이 차요.</p>
               <SeatKey />
+
+              <p className="legend-h">세 가지 단계</p>
               <ul>
                 {examples.map(({ t, r }) => (
                   <li key={t}>
                     <div className="legend-top">
                       <span className={`tag tag-${t}`}>{TIER_LABEL[t]}</span>
-                      <Link href={`/c/${encodeURIComponent(r!.key)}`} className="legend-name" scroll={false}>
-                        {r!.name}
-                      </Link>
+                      <span className="legend-range">{TIER_RANGE[t]}</span>
                     </div>
-                    <Seats rate={r!.leaderRate} />
-                    <p className="legend-hint">
-                      10번 중 {timesText(r!.leaderRate)}. {TIER_HINT[t]}
-                    </p>
+                    <div className="legend-ex">
+                      <Seats rate={r!.leaderRate} size="sm" />
+                      <span>
+                        예:{" "}
+                        <Link href={`/c/${encodeURIComponent(r!.key)}`} className="legend-name" scroll={false}>
+                          {r!.name}
+                        </Link>{" "}
+                        10번 중 {timesText(r!.leaderRate)}
+                      </span>
+                    </div>
                   </li>
                 ))}
               </ul>

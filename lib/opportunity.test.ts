@@ -6,6 +6,7 @@ import {
   isLowData,
   metricsFromMatrix,
   tierOf,
+  timesInTen,
   type CategoryLite,
 } from "./opportunity";
 
@@ -51,6 +52,14 @@ describe("metricsFromMatrix", () => {
 });
 
 describe("tier / index", () => {
+  it("단계는 '10번 중 횟수'와 정확히 맞는다 (0~2 / 3~4 / 5 이상)", () => {
+    for (let n = 0; n <= 10; n++) {
+      for (const r of [n / 10 - 0.049, n / 10, n / 10 + 0.049].filter((x) => x >= 0 && x <= 1)) {
+        if (timesInTen(r) !== n) continue;
+        expect(tierOf(r)).toBe(n <= 2 ? "open" : n <= 4 ? "contested" : "locked");
+      }
+    }
+  });
   it("언급률 기준으로 단계를 나눈다", () => {
     expect(tierOf(0.1)).toBe("open");
     expect(tierOf(0.3)).toBe("contested");

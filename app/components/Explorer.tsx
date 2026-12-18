@@ -83,9 +83,16 @@ export default function Explorer({ rows, updatedAt }: { rows: Row[]; updatedAt: 
   return (
     <section aria-label="업종 목록">
       <div className="overview">
-        <p className="overview-title">
-          지금까지 살펴본 업종 <b>{rows.length}개</b>
-        </p>
+        <div className="overview-head">
+          <p className="overview-title">
+            <span className="ov-label">지금까지 살펴본 업종</span>
+            <span className="ov-num">
+              {rows.length}
+              <small>개</small>
+            </span>
+          </p>
+          <p className="ov-sub">매일 아침 새 업종이 계산돼서 조금씩 늘어나요.</p>
+        </div>
         <div className="grad" aria-hidden style={gradStyle(counts, rows.length)}>
           {(["open", "contested", "locked"] as Tier[]).map((t) =>
             counts[t] ? (
