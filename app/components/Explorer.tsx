@@ -50,6 +50,12 @@ export default function Explorer({ rows, updatedAt }: { rows: Row[]; updatedAt: 
     return list;
   }, [rows, q, root, tier, sort, hideLow]);
 
+  // 처음 열 때는 가만히, 사용자가 거르기를 바꿨을 때만 목록에 움직임을 준다
+  const [filtered, setFiltered] = useState(false);
+  useEffect(() => {
+    setFiltered((f) => f || tier !== "all" || root !== "" || sort !== "open" || hideLow);
+  }, [tier, root, sort, hideLow]);
+
   const tabs: { t: Tier | "all"; n: number; label: string }[] = [
     { t: "all", n: rows.length, label: "전체" },
     { t: "open", n: counts.open, label: TIER_LABEL.open },
@@ -63,11 +69,15 @@ export default function Explorer({ rows, updatedAt }: { rows: Row[]; updatedAt: 
         <p className="overview-title">
           지금까지 살펴본 업종 <b>{rows.length}개</b>
         </p>
-        <div className="dist" aria-hidden>
-          {(["open", "contested", "locked"] as Tier[]).map((t) =>
-            counts[t] ? <span key={t} className={`dist-${t}`} style={{ flexGrow: counts[t] }} /> : null,
+        <div className="waffle" aria-hidden>
+          {(["open", "contested", "locked"] as Tier[]).flatMap((t) =>
+            rows
+              .filter((r) => r.tier === t)
+              .sort((a, b) => a.leaderRate - b.leaderRate)
+              .map((r) => <i key={r.key} className={`w-${t}`} title={`${r.name}: 10번 중 ${timesText(r.leaderRate)}`} />),
           )}
         </div>
+        <p className="waffle-note">칸 하나가 업종 하나예요.</p>
         <div className="tiers" role="group" aria-label="단계로 거르기">
           {tabs.map(({ t, n, label }) => (
             <button key={t} className={`tier-tab t-${t}`} aria-pressed={tier === t} onClick={() => setTier(t)}>
@@ -113,7 +123,11 @@ export default function Explorer({ rows, updatedAt }: { rows: Row[]; updatedAt: 
         <SeatKey />
       </div>
 
-      <ol className="ledger" aria-label={`업종 ${shown.length}개`}>
+      <ol
+        key={`${tier}-${root}-${sort}-${hideLow}`}
+        className={filtered ? "ledger ledger-anim" : "ledger"}
+        aria-label={`업종 ${shown.length}개`}
+      >
         <li className="ledger-head" aria-hidden>
           <span>업종</span>
           <span>AI에게 10번 물었을 때</span>

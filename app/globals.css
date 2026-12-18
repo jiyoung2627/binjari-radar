@@ -341,3 +341,43 @@ h1, h2, .logo-word, .legend-title, .story-title, .overview-title { font-family: 
   .ledger { margin-top: 24px; }
   .entry > a { padding: 18px 4px; }
 }
+
+/* 업종 분포: 칸 하나 = 업종 하나 */
+.waffle { display: flex; flex-wrap: wrap; gap: 4px; }
+.waffle i { width: 14px; height: 14px; border-radius: 3px; display: block; }
+.w-open { background: var(--open); }
+.w-contested { background: var(--contested); }
+.w-locked { background: var(--locked); }
+.waffle-note { margin: 10px 0 0; font-size: 13px; color: var(--sub); }
+@media (max-width: 640px) { .waffle i { width: 12px; height: 12px; } }
+
+/* 모션: 짧고 차분하게. 움직임 줄이기 설정이면 맨 위 규칙으로 모두 꺼진다 */
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+
+/* 페이지에 들어올 때 */
+main { animation: fade-in 260ms ease-out both; }
+
+/* 창이 나타날 때: 배경은 서서히 어두워지고 창은 살짝 떠오른다 */
+.sheet[open] { animation: rise-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.sheet[open]::backdrop { animation: fade-in 200ms ease-out both; }
+@media (max-width: 640px) {
+  .sheet[open] { animation: sheet-up 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+}
+
+/* 누를 때: 살짝 눌리는 느낌 */
+.tier-tab, .nav-button, .story-button, .sheet-close, .chip, .sum {
+  transition: transform 120ms ease, background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+.tier-tab:active, .nav-button:active, .story-button:active, .sheet-close:active { transform: scale(0.96); }
+.entry > a { transition: background-color 160ms ease; }
+.entry > a:active { background: var(--line); }
+
+/* 목록을 거를 때: 줄이 부드럽게 나타난다 */
+.ledger-anim .entry { animation: rise-in 220ms ease-out both; }
+.ledger-anim .entry:nth-child(2) { animation-delay: 20ms; }
+.ledger-anim .entry:nth-child(3) { animation-delay: 40ms; }
+.ledger-anim .entry:nth-child(4) { animation-delay: 60ms; }
+.ledger-anim .entry:nth-child(5) { animation-delay: 80ms; }
+.ledger-anim .entry:nth-child(n+6) { animation-delay: 100ms; }
