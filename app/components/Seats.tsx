@@ -9,12 +9,27 @@ export const SEAT_COLORS = [
   "#f5b08a", "#f4a48a", "#f2988c", "#ef8c8a", "#ec8086", // 6칸 이상: 강자 있음 (파스텔 빨강)
 ];
 
+import { tierOf } from "../../lib/opportunity";
+
+/** 자리 순서 색을 쓰되, 단계(빈자리 많음/경쟁 중/강자 있음)와 색이 어긋나지 않게 마지막 칸을 맞춘다 */
+function colorsFor(rate: number, filled: number): string[] {
+  const c = SEAT_COLORS.slice(0, filled);
+  if (!filled) return c;
+  const tier = tierOf(rate);
+  const last = filled - 1;
+  if (tier === "locked" && last < 5) c[last] = SEAT_COLORS[5]; // 강자 있음이면 빨간 칸이 꼭 하나는 보이게
+  if (tier === "contested" && last < 2) c[last] = SEAT_COLORS[2]; // 경쟁 중이면 노란 칸이 꼭 하나는 보이게
+  if (tier === "open") for (let i = 2; i < filled; i++) c[i] = SEAT_COLORS[1]; // 빈자리 많음이면 노랑·빨강이 섞이지 않게
+  return c;
+}
+
 export default function Seats({ rate, size = "md", label }: { rate: number; size?: "sm" | "md" | "lg"; label?: string }) {
   const filled = Math.max(0, Math.min(10, Math.round(rate * 10)));
+  const colors = colorsFor(rate, filled);
   return (
     <span className={`seats seats-${size}`} role="img" aria-label={label ?? `AI 답변 10번 중 1위 브랜드 약 ${filled}번`}>
-      {SEAT_COLORS.map((c, i) => (
-        <span key={i} className={i < filled ? "seat on" : "seat"} style={i < filled ? { background: c } : undefined} />
+      {SEAT_COLORS.map((_, i) => (
+        <span key={i} className={i < filled ? "seat on" : "seat"} style={i < filled ? { background: colors[i] } : undefined} />
       ))}
     </span>
   );
