@@ -1,5 +1,7 @@
 "use client";
 
+import CloseIcon from "./CloseIcon";
+
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 
@@ -34,6 +36,7 @@ export default function DetailModal({ children }: { children: React.ReactNode })
         <div className="sheet-head sheet-head-bare">
           <span className="sheet-kicker">업종 자세히 보기</span>
           <button type="button" className="sheet-close" onClick={close}>
+            <CloseIcon />
             닫기
           </button>
         </div>

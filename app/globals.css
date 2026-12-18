@@ -447,3 +447,26 @@ main { animation: fade-in 260ms ease-out both; }
 @media (max-width: 640px) { .backdrop { grid-template-columns: repeat(14, 1fr); gap: 8px; } }
 /* 제목과 오른쪽 문단을 가운데 쪽으로 살짝 */
 @media (min-width: 861px) { .hero-top { padding: 0 16px; } }
+
+/* 1. 업종 수: 한 글꼴, 같은 기준선, 자연스러운 자간 */
+.overview-title { align-items: baseline; gap: 12px; font-family: var(--font-head); }
+.ov-label { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+.ov-num { font-size: 40px; font-weight: 700; letter-spacing: -0.01em; line-height: 1; color: var(--open-ink); font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .ov-label { font-size: 17px; } .ov-num { font-size: 34px; } }
+
+/* 2. 입력칸 테두리를 조금 진하게 (안내 글자 색은 그대로) */
+.search, .select { border-color: #b4bfbb; }
+.search:hover, .select:hover { border-color: #8f9c97; }
+.check input { accent-color: var(--ink); }
+.check input:not(:checked) { outline: none; }
+
+/* 3. 첫 화면 오른쪽 문단 줄 간격 살짝 줄이기 */
+.hero-lead p { line-height: 1.68; }
+.hero-lead p + p { margin-top: 4px; }
+
+/* 4. 창의 닫기 버튼을 더 잘 보이게 */
+.sheet-close { display: inline-flex; align-items: center; gap: 6px; background: var(--ink); color: #fff; font-weight: 600; padding: 8px 16px 8px 14px; }
+.sheet-close:hover { background: #2c3833; }
+
+/* 5. 읽는 법 소제목 */
+.legend-h { font-size: 14.5px; color: #0a5c46; }

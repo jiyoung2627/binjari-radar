@@ -1,5 +1,7 @@
 "use client";
 
+import CloseIcon from "./CloseIcon";
+
 import { useEffect, useRef, useState } from "react";
 import MethodContent from "./MethodContent";
 
@@ -50,6 +52,7 @@ export default function MethodButton({
             <div className="sheet-head">
               <h2 id="method-title">계산 방법과 한계</h2>
               <button type="button" className="sheet-close" onClick={() => setOpen(false)}>
+                <CloseIcon />
                 닫기
               </button>
             </div>
