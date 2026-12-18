@@ -526,3 +526,28 @@ main { animation: fade-in 260ms ease-out both; }
 .score b { grid-area: num; }
 .score .seats { grid-area: seats; }
 .detail-sheet .d-head { padding-top: 22px; }
+
+/* 1. 목록 오른쪽 '10번 중 N번' 크게 */
+.times { font-size: 28px; }
+.times small { font-size: 14px; }
+@media (max-width: 640px) { .times { font-size: 25px; } }
+
+/* 2. 첫 화면 제목 두 줄 사이를 아주 조금 더 (오른쪽 문단과 높이는 계속 같게) */
+.hero-lead p { line-height: 1.76; }
+
+/* 3. 추가 모션 (움직임 줄이기 설정이면 맨 위 규칙으로 모두 꺼짐) */
+/* 좌석이 앞에서부터 하나씩 차오른다 */
+@keyframes seat-fill { from { transform: scale(0.3); opacity: 0; } to { transform: none; opacity: 1; } }
+.seat.on { animation: seat-fill 360ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both; animation-delay: calc(var(--i, 0) * 45ms + 120ms); }
+/* 분포 막대가 왼쪽에서부터 채워진다 */
+@keyframes bar-grow { from { clip-path: inset(0 100% 0 0 round 999px); } to { clip-path: inset(0 0 0 0 round 999px); } }
+.grad { animation: bar-grow 700ms cubic-bezier(0.2, 0.8, 0.2, 1) 150ms both; }
+/* 첫 화면 카드 두 개가 차례로 떠오른다 */
+.hero-cards > * { animation: rise-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.hero-cards > *:nth-child(2) { animation-delay: 90ms; }
+/* 목록 줄에 마우스를 올리면 이름이 살짝 오른쪽으로 */
+.entry .nm { display: inline-block; transition: transform 180ms ease; }
+.entry > a:hover .nm { transform: translateX(3px); }
+/* 단계 버튼을 누르면 색 점이 톡 */
+@keyframes dot-pop { 0% { transform: scale(1); } 50% { transform: scale(1.6); } 100% { transform: scale(1); } }
+.tier-tab[aria-pressed="true"] .dot { animation: dot-pop 300ms ease; }

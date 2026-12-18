@@ -7,6 +7,7 @@ import { TIER_LABEL, timesText, type Tier } from "@/lib/opportunity";
 import Seats from "./Seats";
 import MethodButton from "./MethodButton";
 import SeatKey from "./SeatKey";
+import CountUp from "./CountUp";
 
 type Sort = "open" | "locked" | "data";
 
@@ -86,7 +87,9 @@ export default function Explorer({ rows, updatedAt }: { rows: Row[]; updatedAt: 
         <div className="overview-head">
           <p className="overview-title">
             <span className="ov-label">지금까지 살펴본 업종</span>
-            <span className="ov-num">{rows.length}개</span>
+            <span className="ov-num">
+              <CountUp to={rows.length} />개
+            </span>
           </p>
           <p className="ov-sub">매일 아침 새 업종이 계산돼서 조금씩 늘어나요.</p>
         </div>

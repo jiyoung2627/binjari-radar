@@ -29,7 +29,11 @@ export default function Seats({ rate, size = "md", label }: { rate: number; size
   return (
     <span className={`seats seats-${size}`} role="img" aria-label={label ?? `AI 답변 10번 중 1위 브랜드 약 ${filled}번`}>
       {SEAT_COLORS.map((_, i) => (
-        <span key={i} className={i < filled ? "seat on" : "seat"} style={i < filled ? { background: colors[i] } : undefined} />
+        <span
+          key={i}
+          className={i < filled ? "seat on" : "seat"}
+          style={i < filled ? ({ background: colors[i], "--i": i } as React.CSSProperties) : undefined}
+        />
       ))}
     </span>
   );
