@@ -49,9 +49,12 @@ const SOURCE_TYPE: Record<string, string> = {
   blog: "블로그", news: "뉴스", review: "리뷰", reviews: "리뷰", community: "커뮤니티", forum: "커뮤니티", ugc: "커뮤니티",
   social: "SNS", video: "영상", directory: "지도·업체 목록", map: "지도", maps: "지도", listing: "업체 목록",
   brand: "브랜드 공식", official: "공식 사이트", owned: "브랜드 공식", reference: "백과사전", wiki: "백과사전",
-  commerce: "쇼핑", ecommerce: "쇼핑", marketplace: "쇼핑", government: "공공기관", other: "기타",
+  commerce: "쇼핑", ecommerce: "쇼핑", marketplace: "쇼핑", government: "공공기관", public: "공공기관", gov: "공공기관",
+  portal: "포털", search: "포털", media: "언론", press: "언론", magazine: "매거진", academic: "학술", education: "교육",
+  corporate: "기업", company: "기업", other: "기타",
 };
-const sourceType = (t?: string) => (t ? SOURCE_TYPE[t.toLowerCase()] ?? t : "");
+// 모르는 영어 분류가 오면 그대로 보이지 않게 "기타"로 둔다
+const sourceType = (t?: string) => (t ? SOURCE_TYPE[t.toLowerCase()] ?? (/^[a-z_ -]+$/i.test(t) ? "기타" : t) : "");
 
 /** 표 칸 색: 좌석과 같은 기준(초록·노랑·빨강)으로 언급률을 칠한다 */
 function heatClass(rate: number) {
