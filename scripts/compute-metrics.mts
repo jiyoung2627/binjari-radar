@@ -69,8 +69,12 @@ async function get<T>(path: string, params: Record<string, string | number> = {}
       if (remaining <= 0) await sleep(waitMs(reset, 61_000));
       return (await res.json()) as T;
     }
-    const body = (await res.json().catch(() => ({}))) as { code?: string };
-    if (res.status === 429 && body.code === "QUOTA_EXCEEDED") throw new Stop("오늘 요청 한도 소진");
+    const body = (await res.json().catch(() => ({}))) as { code?: string; message?: string };
+    if (res.status === 429 && body.code === "QUOTA_EXCEEDED") {
+      const h = (n: string) => res.headers.get(n) ?? "-";
+      console.log(`  한도 정보: ${body.message ?? ""} | 하루 ${h("x-quota-remaining")}/${h("x-quota-limit")}, 초기화 ${h("x-quota-reset")}, 다시 시도 ${h("retry-after")}초`);
+      throw new Stop("요청 한도 소진");
+    }
     if (res.status === 429 || res.status === 503) {
       const retry = Number(res.headers.get("retry-after") ?? "60");
       console.log(`  잠시 대기 ${retry}초 (${body.code ?? res.status})`);
