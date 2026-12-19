@@ -167,6 +167,11 @@ async function main() {
 }
 
 main().catch((e) => {
+  // 한도가 남아 있지 않아 시작하지 못한 것은 실패가 아니다: 데이터는 그대로 두고 다음 실행에서 이어간다
+  if (e instanceof Stop) {
+    console.log(`오늘은 건너뜀: ${e.message}. 저장된 데이터는 그대로예요.`);
+    process.exit(0);
+  }
   console.error(e);
   process.exit(1);
 });
