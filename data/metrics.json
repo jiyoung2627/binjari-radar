@@ -1,7 +1,7 @@
 {
  "version": 1,
  "language": "ko",
- "updatedAt": "2026-12-21T07:26:04.688Z",
+ "updatedAt": "2026-12-22T07:44:02.632Z",
  "categories": {
   "content-online": {
    "name": "콘텐츠 플랫폼",
@@ -72,6 +72,20 @@
    "secondRate": 0.281,
    "agree": 3,
    "computedAt": "2026-12-18T16:45:01.006Z"
+  },
+  "places-campsites": {
+   "name": "캠핑장 및 글램핑",
+   "parent": "여행 및 교통",
+   "root": "서비스",
+   "questions": 7,
+   "regionalQuestions": 46,
+   "brands": 517,
+   "aiCount": 6,
+   "minTrials": 28,
+   "leaderRate": 0.119,
+   "secondRate": 0.113,
+   "agree": 1,
+   "computedAt": "2026-12-22T07:43:05.563Z"
   },
   "places-dining-chinese": {
    "name": "중식당",
@@ -157,6 +171,20 @@
    "agree": 6,
    "computedAt": "2026-12-18T16:44:02.167Z"
   },
+  "products-baby-clothing": {
+   "name": "유아동 의류",
+   "parent": "베이비 및 키즈",
+   "root": "제품",
+   "questions": 8,
+   "regionalQuestions": 0,
+   "brands": 321,
+   "aiCount": 6,
+   "minTrials": 32,
+   "leaderRate": 0.448,
+   "secondRate": 0.313,
+   "agree": 3,
+   "computedAt": "2026-12-22T07:44:00.551Z"
+  },
   "products-baby-diapering": {
    "name": "기저귀 및 물티슈",
    "parent": "베이비 및 키즈",
@@ -199,6 +227,20 @@
    "agree": 1,
    "computedAt": "2026-12-21T07:26:04.289Z"
   },
+  "products-baby-safety": {
+   "name": "베이비 모니터 및 안전용품",
+   "parent": "베이비 및 키즈",
+   "root": "제품",
+   "questions": 8,
+   "regionalQuestions": 0,
+   "brands": 331,
+   "aiCount": 6,
+   "minTrials": 32,
+   "leaderRate": 0.203,
+   "secondRate": 0.141,
+   "agree": 4,
+   "computedAt": "2026-12-22T07:40:03.472Z"
+  },
   "products-baby-strollers": {
    "name": "유모차 및 카시트",
    "parent": "베이비 및 키즈",
@@ -226,6 +268,34 @@
    "secondRate": 0.188,
    "agree": 1,
    "computedAt": "2026-12-19T15:08:00.976Z"
+  },
+  "products-beauty-masks": {
+   "name": "마스크팩",
+   "parent": "뷰티 및 퍼스널케어",
+   "root": "제품",
+   "questions": 5,
+   "regionalQuestions": 0,
+   "brands": 299,
+   "aiCount": 6,
+   "minTrials": 20,
+   "leaderRate": 0.175,
+   "secondRate": 0.133,
+   "agree": 2,
+   "computedAt": "2026-12-22T07:44:01.072Z"
+  },
+  "products-beauty-moisturizer": {
+   "name": "크림 및 로션",
+   "parent": "뷰티 및 퍼스널케어",
+   "root": "제품",
+   "questions": 6,
+   "regionalQuestions": 0,
+   "brands": 281,
+   "aiCount": 6,
+   "minTrials": 24,
+   "leaderRate": 0.299,
+   "secondRate": 0.271,
+   "agree": 3,
+   "computedAt": "2026-12-22T07:40:03.947Z"
   },
   "products-beauty-serum": {
    "name": "세럼 및 앰플",
@@ -395,6 +465,20 @@
    "agree": 0,
    "computedAt": "2026-12-19T15:01:45.437Z"
   },
+  "products-fashion-activewear": {
+   "name": "애슬레저 및 운동복",
+   "parent": "패션 및 의류",
+   "root": "제품",
+   "questions": 8,
+   "regionalQuestions": 0,
+   "brands": 390,
+   "aiCount": 6,
+   "minTrials": 32,
+   "leaderRate": 0.458,
+   "secondRate": 0.432,
+   "agree": 4,
+   "computedAt": "2026-12-22T07:44:01.446Z"
+  },
   "products-fashion-bags": {
    "name": "핸드백 및 지갑",
    "parent": "패션 및 의류",
@@ -408,6 +492,20 @@
    "secondRate": 0.224,
    "agree": 2,
    "computedAt": "2026-12-19T15:08:01.409Z"
+  },
+  "products-fashion-jewelry": {
+   "name": "주얼리",
+   "parent": "패션 및 의류",
+   "root": "제품",
+   "questions": 8,
+   "regionalQuestions": 0,
+   "brands": 453,
+   "aiCount": 6,
+   "minTrials": 32,
+   "leaderRate": 0.406,
+   "secondRate": 0.401,
+   "agree": 4,
+   "computedAt": "2026-12-22T07:36:03.993Z"
   },
   "products-fashion-luggage": {
    "name": "캐리어 및 여행가방",
@@ -437,6 +535,34 @@
    "agree": 2,
    "computedAt": "2026-12-19T15:03:02.711Z"
   },
+  "products-fashion-watches": {
+   "name": "시계",
+   "parent": "패션 및 의류",
+   "root": "제품",
+   "questions": 8,
+   "regionalQuestions": 0,
+   "brands": 262,
+   "aiCount": 6,
+   "minTrials": 32,
+   "leaderRate": 0.406,
+   "secondRate": 0.359,
+   "agree": 3,
+   "computedAt": "2026-12-22T07:40:04.350Z"
+  },
+  "products-food-chocolate": {
+   "name": "초콜릿 및 캔디",
+   "parent": "식품 및 음료",
+   "root": "제품",
+   "questions": 8,
+   "regionalQuestions": 0,
+   "brands": 517,
+   "aiCount": 6,
+   "minTrials": 32,
+   "leaderRate": 0.245,
+   "secondRate": 0.208,
+   "agree": 2,
+   "computedAt": "2026-12-22T07:36:04.329Z"
+  },
   "products-food-coffee": {
    "name": "커피",
    "parent": "식품 및 음료",
@@ -450,6 +576,20 @@
    "secondRate": 0.135,
    "agree": 3,
    "computedAt": "2026-12-19T15:03:03.058Z"
+  },
+  "products-food-energy-drinks": {
+   "name": "에너지 및 스포츠 음료",
+   "parent": "식품 및 음료",
+   "root": "제품",
+   "questions": 8,
+   "regionalQuestions": 0,
+   "brands": 334,
+   "aiCount": 6,
+   "minTrials": 32,
+   "leaderRate": 0.26,
+   "secondRate": 0.167,
+   "agree": 3,
+   "computedAt": "2026-12-22T07:44:01.864Z"
   },
   "products-food-snacks": {
    "name": "스낵 및 과자",
@@ -465,6 +605,20 @@
    "agree": 2,
    "computedAt": "2026-12-21T07:22:00.553Z"
   },
+  "products-food-softdrinks": {
+   "name": "탄산음료 및 주스",
+   "parent": "식품 및 음료",
+   "root": "제품",
+   "questions": 8,
+   "regionalQuestions": 0,
+   "brands": 461,
+   "aiCount": 6,
+   "minTrials": 32,
+   "leaderRate": 0.172,
+   "secondRate": 0.188,
+   "agree": 1,
+   "computedAt": "2026-12-22T07:40:04.779Z"
+  },
   "products-food-tea": {
    "name": "차(티)",
    "parent": "식품 및 음료",
@@ -479,6 +633,34 @@
    "agree": 4,
    "computedAt": "2026-12-19T15:09:02.132Z"
   },
+  "products-health-massage": {
+   "name": "마사지 및 리커버리 기기",
+   "parent": "건강 및 웰빙 제품",
+   "root": "제품",
+   "questions": 7,
+   "regionalQuestions": 0,
+   "brands": 364,
+   "aiCount": 6,
+   "minTrials": 28,
+   "leaderRate": 0.149,
+   "secondRate": 0.149,
+   "agree": 3,
+   "computedAt": "2026-12-22T07:40:05.136Z"
+  },
+  "products-health-monitors": {
+   "name": "가정용 건강 측정기기",
+   "parent": "건강 및 웰빙 제품",
+   "root": "제품",
+   "questions": 6,
+   "regionalQuestions": 0,
+   "brands": 222,
+   "aiCount": 6,
+   "minTrials": 24,
+   "leaderRate": 0.194,
+   "secondRate": 0.222,
+   "agree": 2,
+   "computedAt": "2026-12-22T07:36:04.751Z"
+  },
   "products-health-otc": {
    "name": "일반의약품 및 상비약",
    "parent": "건강 및 웰빙 제품",
@@ -492,6 +674,20 @@
    "secondRate": 0.135,
    "agree": 5,
    "computedAt": "2026-12-21T07:22:01.049Z"
+  },
+  "products-health-sleep": {
+   "name": "수면 용품",
+   "parent": "건강 및 웰빙 제품",
+   "root": "제품",
+   "questions": 4,
+   "regionalQuestions": 0,
+   "brands": 308,
+   "aiCount": 6,
+   "minTrials": 16,
+   "leaderRate": 0.125,
+   "secondRate": 0.125,
+   "agree": 2,
+   "computedAt": "2026-12-22T07:44:02.205Z"
   },
   "products-health-sports-nutrition": {
    "name": "스포츠 영양 보충제",
@@ -521,6 +717,34 @@
    "agree": 3,
    "computedAt": "2026-12-19T15:03:03.374Z"
   },
+  "products-home-appliances-major": {
+   "name": "대형 가전",
+   "parent": "홈 및 리빙",
+   "root": "제품",
+   "questions": 8,
+   "regionalQuestions": 0,
+   "brands": 459,
+   "aiCount": 6,
+   "minTrials": 32,
+   "leaderRate": 0.156,
+   "secondRate": 0.089,
+   "agree": 6,
+   "computedAt": "2026-12-22T07:36:05.166Z"
+  },
+  "products-home-appliances-small": {
+   "name": "소형 주방가전",
+   "parent": "홈 및 리빙",
+   "root": "제품",
+   "questions": 8,
+   "regionalQuestions": 0,
+   "brands": 467,
+   "aiCount": 6,
+   "minTrials": 32,
+   "leaderRate": 0.094,
+   "secondRate": 0.109,
+   "agree": 3,
+   "computedAt": "2026-12-22T07:40:05.515Z"
+  },
   "products-home-bedding": {
    "name": "침구 및 타월",
    "parent": "홈 및 리빙",
@@ -534,6 +758,20 @@
    "secondRate": 0.229,
    "agree": 4,
    "computedAt": "2026-12-21T07:22:01.380Z"
+  },
+  "products-home-coffee-machines": {
+   "name": "커피머신",
+   "parent": "홈 및 리빙",
+   "root": "제품",
+   "questions": 8,
+   "regionalQuestions": 0,
+   "brands": 389,
+   "aiCount": 6,
+   "minTrials": 32,
+   "leaderRate": 0.177,
+   "secondRate": 0.198,
+   "agree": 2,
+   "computedAt": "2026-12-22T07:44:02.631Z"
   },
   "products-home-furniture": {
    "name": "가구",
@@ -577,6 +815,20 @@
    "agree": 6,
    "computedAt": "2026-12-18T16:44:01.850Z"
   },
+  "products-office-art": {
+   "name": "미술용품",
+   "parent": "사무 및 학용품",
+   "root": "제품",
+   "questions": 5,
+   "regionalQuestions": 0,
+   "brands": 308,
+   "aiCount": 6,
+   "minTrials": 20,
+   "leaderRate": 0.25,
+   "secondRate": 0.2,
+   "agree": 3,
+   "computedAt": "2026-12-22T07:36:05.499Z"
+  },
   "products-office-desk": {
    "name": "데스크 정리용품",
    "parent": "사무 및 학용품",
@@ -619,6 +871,20 @@
    "agree": 4,
    "computedAt": "2026-12-19T15:03:03.983Z"
   },
+  "products-pets-beds": {
+   "name": "반려동물 하우스, 이동장 및 배변용품",
+   "parent": "반려동물 용품",
+   "root": "제품",
+   "questions": 8,
+   "regionalQuestions": 0,
+   "brands": 534,
+   "aiCount": 6,
+   "minTrials": 32,
+   "leaderRate": 0.073,
+   "secondRate": 0.057,
+   "agree": 1,
+   "computedAt": "2026-12-22T07:41:00.545Z"
+  },
   "products-pets-cat-food": {
    "name": "고양이 사료 및 간식",
    "parent": "반려동물 용품",
@@ -646,6 +912,20 @@
    "secondRate": 0.135,
    "agree": 5,
    "computedAt": "2026-12-19T15:03:04.272Z"
+  },
+  "products-pets-grooming": {
+   "name": "반려동물 미용용품",
+   "parent": "반려동물 용품",
+   "root": "제품",
+   "questions": 8,
+   "regionalQuestions": 0,
+   "brands": 408,
+   "aiCount": 6,
+   "minTrials": 32,
+   "leaderRate": 0.13,
+   "secondRate": 0.094,
+   "agree": 3,
+   "computedAt": "2026-12-22T07:36:05.952Z"
   },
   "products-pets-toys": {
    "name": "반려동물 장난감",
@@ -703,6 +983,34 @@
    "agree": 6,
    "computedAt": "2026-12-19T15:09:03.653Z"
   },
+  "products-sports-golf": {
+   "name": "골프 장비",
+   "parent": "스포츠 및 아웃도어 장비",
+   "root": "제품",
+   "questions": 7,
+   "regionalQuestions": 0,
+   "brands": 455,
+   "aiCount": 6,
+   "minTrials": 28,
+   "leaderRate": 0.131,
+   "secondRate": 0.149,
+   "agree": 3,
+   "computedAt": "2026-12-22T07:41:01.138Z"
+  },
+  "products-sports-running": {
+   "name": "러닝화 및 러닝 장비",
+   "parent": "스포츠 및 아웃도어 장비",
+   "root": "제품",
+   "questions": 7,
+   "regionalQuestions": 0,
+   "brands": 354,
+   "aiCount": 6,
+   "minTrials": 25,
+   "leaderRate": 0.227,
+   "secondRate": 0.04,
+   "agree": 3,
+   "computedAt": "2026-12-22T07:36:06.371Z"
+  },
   "products-vehicles-cars": {
    "name": "승용차 및 세단",
    "parent": "차량 및 교통",
@@ -730,6 +1038,34 @@
    "secondRate": 0.5,
    "agree": 3,
    "computedAt": "2026-12-21T07:22:02.811Z"
+  },
+  "products-vehicles-micromobility": {
+   "name": "전기자전거 및 전동킥보드",
+   "parent": "차량 및 교통",
+   "root": "제품",
+   "questions": 4,
+   "regionalQuestions": 0,
+   "brands": 194,
+   "aiCount": 6,
+   "minTrials": 16,
+   "leaderRate": 0.24,
+   "secondRate": 0.208,
+   "agree": 2,
+   "computedAt": "2026-12-22T07:41:01.600Z"
+  },
+  "products-vehicles-motorcycles": {
+   "name": "오토바이 및 스쿠터",
+   "parent": "차량 및 교통",
+   "root": "제품",
+   "questions": 6,
+   "regionalQuestions": 0,
+   "brands": 259,
+   "aiCount": 6,
+   "minTrials": 21,
+   "leaderRate": 0.524,
+   "secondRate": 0.389,
+   "agree": 5,
+   "computedAt": "2026-12-22T07:36:06.717Z"
   },
   "products-vehicles-suvs": {
    "name": "SUV 및 크로스오버",
@@ -759,6 +1095,20 @@
    "agree": 2,
    "computedAt": "2026-12-19T15:09:04.234Z"
   },
+  "services-auto-dealers": {
+   "name": "자동차 딜러 및 매매상사",
+   "parent": "자동차 서비스",
+   "root": "서비스",
+   "questions": 8,
+   "regionalQuestions": 39,
+   "brands": 192,
+   "aiCount": 6,
+   "minTrials": 32,
+   "leaderRate": 0.609,
+   "secondRate": 0.521,
+   "agree": 6,
+   "computedAt": "2026-12-22T07:41:01.980Z"
+  },
   "services-auto-repair": {
    "name": "자동차 정비소",
    "parent": "자동차 서비스",
@@ -772,6 +1122,20 @@
    "secondRate": 0.411,
    "agree": 3,
    "computedAt": "2026-12-19T15:04:01.035Z"
+  },
+  "services-auto-tires": {
+   "name": "타이어 전문점",
+   "parent": "자동차 서비스",
+   "root": "서비스",
+   "questions": 8,
+   "regionalQuestions": 47,
+   "brands": 187,
+   "aiCount": 6,
+   "minTrials": 32,
+   "leaderRate": 0.328,
+   "secondRate": 0.323,
+   "agree": 2,
+   "computedAt": "2026-12-22T07:37:00.539Z"
   },
   "services-auto-wash": {
    "name": "세차 및 디테일링",
@@ -829,6 +1193,34 @@
    "agree": 4,
    "computedAt": "2026-12-21T07:22:03.482Z"
   },
+  "services-beauty-skincare": {
+   "name": "에스테틱 및 피부관리샵",
+   "parent": "뷰티 및 미용 서비스",
+   "root": "서비스",
+   "questions": 8,
+   "regionalQuestions": 67,
+   "brands": 441,
+   "aiCount": 6,
+   "minTrials": 32,
+   "leaderRate": 0.156,
+   "secondRate": 0.057,
+   "agree": 2,
+   "computedAt": "2026-12-22T07:41:02.356Z"
+  },
+  "services-beauty-spa": {
+   "name": "스파 및 마사지",
+   "parent": "뷰티 및 미용 서비스",
+   "root": "서비스",
+   "questions": 8,
+   "regionalQuestions": 70,
+   "brands": 501,
+   "aiCount": 6,
+   "minTrials": 32,
+   "leaderRate": 0.156,
+   "secondRate": 0.135,
+   "agree": 2,
+   "computedAt": "2026-12-22T07:37:01.041Z"
+  },
   "services-care-childcare": {
    "name": "어린이집 및 유치원",
    "parent": "돌봄 서비스",
@@ -843,6 +1235,20 @@
    "agree": 5,
    "computedAt": "2026-12-19T15:04:01.675Z"
   },
+  "services-care-funeral": {
+   "name": "장례식장 및 상조회사",
+   "parent": "돌봄 서비스",
+   "root": "서비스",
+   "questions": 8,
+   "regionalQuestions": 47,
+   "brands": 256,
+   "aiCount": 6,
+   "minTrials": 32,
+   "leaderRate": 0.203,
+   "secondRate": 0.193,
+   "agree": 4,
+   "computedAt": "2026-12-22T07:37:01.379Z"
+  },
   "services-care-homecare": {
    "name": "방문요양 및 간병 서비스",
    "parent": "돌봄 서비스",
@@ -856,6 +1262,20 @@
    "secondRate": 0.276,
    "agree": 4,
    "computedAt": "2026-12-21T07:22:03.826Z"
+  },
+  "services-care-postpartum": {
+   "name": "산후조리원 및 산후도우미",
+   "parent": "돌봄 서비스",
+   "root": "서비스",
+   "questions": 8,
+   "regionalQuestions": 52,
+   "brands": 331,
+   "aiCount": 6,
+   "minTrials": 32,
+   "leaderRate": 0.182,
+   "secondRate": 0.13,
+   "agree": 4,
+   "computedAt": "2026-12-22T07:41:02.848Z"
   },
   "services-care-senior": {
    "name": "요양원 및 요양병원",
@@ -885,6 +1305,20 @@
    "agree": 4,
    "computedAt": "2026-12-19T15:04:01.962Z"
   },
+  "services-education-language": {
+   "name": "외국어학원",
+   "parent": "교육 서비스",
+   "root": "서비스",
+   "questions": 8,
+   "regionalQuestions": 12,
+   "brands": 278,
+   "aiCount": 6,
+   "minTrials": 32,
+   "leaderRate": 0.375,
+   "secondRate": 0.313,
+   "agree": 5,
+   "computedAt": "2026-12-22T07:41:03.261Z"
+  },
   "services-education-math": {
    "name": "수학학원",
    "parent": "교육 서비스",
@@ -898,6 +1332,20 @@
    "secondRate": 0.232,
    "agree": 3,
    "computedAt": "2026-12-19T15:10:02.624Z"
+  },
+  "services-education-test-prep": {
+   "name": "입시학원",
+   "parent": "교육 서비스",
+   "root": "서비스",
+   "questions": 8,
+   "regionalQuestions": 1,
+   "brands": 287,
+   "aiCount": 6,
+   "minTrials": 32,
+   "leaderRate": 0.328,
+   "secondRate": 0.266,
+   "agree": 5,
+   "computedAt": "2026-12-22T07:37:01.846Z"
   },
   "services-education-tutoring": {
    "name": "과외 및 개인지도",
@@ -913,6 +1361,20 @@
    "agree": 6,
    "computedAt": "2026-12-21T07:23:00.550Z"
   },
+  "services-events-banquet": {
+   "name": "돌잔치 및 연회장",
+   "parent": "웨딩 및 이벤트 서비스",
+   "root": "서비스",
+   "questions": 5,
+   "regionalQuestions": 5,
+   "brands": 334,
+   "aiCount": 6,
+   "minTrials": 20,
+   "leaderRate": 0.183,
+   "secondRate": 0.175,
+   "agree": 2,
+   "computedAt": "2026-12-22T07:41:03.652Z"
+  },
   "services-events-catering": {
    "name": "케이터링 업체",
    "parent": "웨딩 및 이벤트 서비스",
@@ -926,6 +1388,20 @@
    "secondRate": 0.141,
    "agree": 2,
    "computedAt": "2026-12-21T07:23:00.999Z"
+  },
+  "services-events-florists": {
+   "name": "꽃집",
+   "parent": "웨딩 및 이벤트 서비스",
+   "root": "서비스",
+   "questions": 8,
+   "regionalQuestions": 69,
+   "brands": 379,
+   "aiCount": 6,
+   "minTrials": 32,
+   "leaderRate": 0.214,
+   "secondRate": 0.167,
+   "agree": 2,
+   "computedAt": "2026-12-22T07:37:02.179Z"
   },
   "services-events-photography": {
    "name": "사진 스튜디오",
@@ -1053,6 +1529,20 @@
    "agree": 3,
    "computedAt": "2026-12-19T15:01:46.729Z"
   },
+  "services-fitness-golf": {
+   "name": "골프연습장 및 스크린골프",
+   "parent": "피트니스 및 트레이닝 서비스",
+   "root": "서비스",
+   "questions": 8,
+   "regionalQuestions": 39,
+   "brands": 209,
+   "aiCount": 6,
+   "minTrials": 32,
+   "leaderRate": 0.333,
+   "secondRate": 0.344,
+   "agree": 3,
+   "computedAt": "2026-12-22T07:41:04.015Z"
+  },
   "services-fitness-gyms": {
    "name": "헬스장",
    "parent": "피트니스 및 트레이닝 서비스",
@@ -1066,6 +1556,20 @@
    "secondRate": 0.302,
    "agree": 5,
    "computedAt": "2026-12-19T15:04:02.558Z"
+  },
+  "services-fitness-martial-arts": {
+   "name": "태권도장 및 무술 도장",
+   "parent": "피트니스 및 트레이닝 서비스",
+   "root": "서비스",
+   "questions": 8,
+   "regionalQuestions": 22,
+   "brands": 366,
+   "aiCount": 6,
+   "minTrials": 32,
+   "leaderRate": 0.12,
+   "secondRate": 0.13,
+   "agree": 4,
+   "computedAt": "2026-12-22T07:37:02.519Z"
   },
   "services-fitness-pt": {
    "name": "PT 스튜디오",
@@ -1137,6 +1641,20 @@
    "agree": 6,
    "computedAt": "2026-12-19T15:04:02.827Z"
   },
+  "services-health-dermatology": {
+   "name": "피부과",
+   "parent": "의료 서비스",
+   "root": "서비스",
+   "questions": 5,
+   "regionalQuestions": 72,
+   "brands": 282,
+   "aiCount": 6,
+   "minTrials": 20,
+   "leaderRate": 0.167,
+   "secondRate": 0.117,
+   "agree": 2,
+   "computedAt": "2026-12-22T07:37:02.874Z"
+  },
   "services-health-implant": {
    "name": "임플란트",
    "parent": "의료 서비스",
@@ -1164,6 +1682,20 @@
    "secondRate": 0.156,
    "agree": 1,
    "computedAt": "2026-12-21T07:23:01.699Z"
+  },
+  "services-health-skin-procedures": {
+   "name": "피부 시술 클리닉",
+   "parent": "의료 서비스",
+   "root": "서비스",
+   "questions": 5,
+   "regionalQuestions": 0,
+   "brands": 245,
+   "aiCount": 6,
+   "minTrials": 20,
+   "leaderRate": 0.217,
+   "secondRate": 0.117,
+   "agree": 5,
+   "computedAt": "2026-12-22T07:41:04.402Z"
   },
   "services-home-cleaning": {
    "name": "청소업체",
@@ -1193,6 +1725,20 @@
    "agree": 5,
    "computedAt": "2026-12-21T07:23:02.054Z"
   },
+  "services-home-hvac": {
+   "name": "냉난방 및 에어컨 설치업체",
+   "parent": "홈 서비스",
+   "root": "서비스",
+   "questions": 8,
+   "regionalQuestions": 33,
+   "brands": 208,
+   "aiCount": 6,
+   "minTrials": 32,
+   "leaderRate": 0.443,
+   "secondRate": 0.271,
+   "agree": 6,
+   "computedAt": "2026-12-22T07:37:03.213Z"
+  },
   "services-home-plumbing": {
    "name": "배관 및 수도 설비업체",
    "parent": "홈 서비스",
@@ -1207,6 +1753,20 @@
    "agree": 3,
    "computedAt": "2026-12-21T07:18:57.780Z"
   },
+  "services-home-roofing": {
+   "name": "지붕 공사업체",
+   "parent": "홈 서비스",
+   "root": "서비스",
+   "questions": 8,
+   "regionalQuestions": 13,
+   "brands": 182,
+   "aiCount": 6,
+   "minTrials": 29,
+   "leaderRate": 0.299,
+   "secondRate": 0.04,
+   "agree": 5,
+   "computedAt": "2026-12-22T07:42:00.541Z"
+  },
   "services-hosting": {
    "name": "호스팅, 클라우드 및 도메인",
    "parent": "서비스",
@@ -1220,6 +1780,20 @@
    "secondRate": 0.367,
    "agree": 4,
    "computedAt": "2026-12-18T16:44:01.554Z"
+  },
+  "services-legal-corporate": {
+   "name": "기업 법무 로펌",
+   "parent": "법률 서비스",
+   "root": "서비스",
+   "questions": 8,
+   "regionalQuestions": 0,
+   "brands": 173,
+   "aiCount": 6,
+   "minTrials": 32,
+   "leaderRate": 0.698,
+   "secondRate": 0.672,
+   "agree": 2,
+   "computedAt": "2026-12-22T07:42:01.002Z"
   },
   "services-legal-criminal": {
    "name": "형사 전문 변호사",
@@ -1248,6 +1822,20 @@
    "secondRate": 0.229,
    "agree": 2,
    "computedAt": "2026-12-21T07:23:02.490Z"
+  },
+  "services-legal-immigration": {
+   "name": "이민 전문 변호사",
+   "parent": "법률 서비스",
+   "root": "서비스",
+   "questions": 8,
+   "regionalQuestions": 0,
+   "brands": 303,
+   "aiCount": 6,
+   "minTrials": 32,
+   "leaderRate": 0.286,
+   "secondRate": 0.271,
+   "agree": 2,
+   "computedAt": "2026-12-22T07:37:03.651Z"
   },
   "services-legal-personal-injury": {
    "name": "교통사고 및 손해배상 변호사",
@@ -1319,6 +1907,20 @@
    "agree": 5,
    "computedAt": "2026-12-21T07:23:03.534Z"
   },
+  "services-pets-funeral": {
+   "name": "반려동물 장례",
+   "parent": "반려동물 서비스",
+   "root": "서비스",
+   "questions": 7,
+   "regionalQuestions": 8,
+   "brands": 146,
+   "aiCount": 6,
+   "minTrials": 22,
+   "leaderRate": 0.356,
+   "secondRate": 0.333,
+   "agree": 4,
+   "computedAt": "2026-12-22T07:37:04.012Z"
+  },
   "services-pets-grooming": {
    "name": "반려동물 미용",
    "parent": "반려동물 서비스",
@@ -1332,6 +1934,20 @@
    "secondRate": 0.113,
    "agree": 3,
    "computedAt": "2026-12-21T07:18:59.109Z"
+  },
+  "services-pets-training": {
+   "name": "반려견 훈련",
+   "parent": "반려동물 서비스",
+   "root": "서비스",
+   "questions": 5,
+   "regionalQuestions": 0,
+   "brands": 145,
+   "aiCount": 6,
+   "minTrials": 20,
+   "leaderRate": 0.275,
+   "secondRate": 0.25,
+   "agree": 2,
+   "computedAt": "2026-12-22T07:42:01.356Z"
   },
   "services-pets-vets": {
    "name": "동물병원",
@@ -1375,6 +1991,20 @@
    "agree": 4,
    "computedAt": "2026-12-19T15:05:01.431Z"
   },
+  "services-professional-it": {
+   "name": "IT 서비스 및 지원",
+   "parent": "전문 서비스",
+   "root": "서비스",
+   "questions": 8,
+   "regionalQuestions": 0,
+   "brands": 402,
+   "aiCount": 6,
+   "minTrials": 32,
+   "leaderRate": 0.271,
+   "secondRate": 0.271,
+   "agree": 1,
+   "computedAt": "2026-12-22T07:42:01.828Z"
+  },
   "services-professional-marketing": {
    "name": "마케팅 및 광고 대행사",
    "parent": "전문 서비스",
@@ -1388,6 +2018,20 @@
    "secondRate": 0.266,
    "agree": 0,
    "computedAt": "2026-12-21T07:18:59.487Z"
+  },
+  "services-professional-staffing": {
+   "name": "채용 및 헤드헌팅 회사",
+   "parent": "전문 서비스",
+   "root": "서비스",
+   "questions": 8,
+   "regionalQuestions": 0,
+   "brands": 238,
+   "aiCount": 6,
+   "minTrials": 32,
+   "leaderRate": 0.646,
+   "secondRate": 0.531,
+   "agree": 5,
+   "computedAt": "2026-12-22T07:38:00.540Z"
   },
   "services-realestate-agents": {
    "name": "부동산 중개업소",
@@ -1543,6 +2187,34 @@
    "agree": 1,
    "computedAt": "2026-12-21T07:24:03.455Z"
   },
+  "services-travel-car-rental": {
+   "name": "렌터카",
+   "parent": "여행 및 교통",
+   "root": "서비스",
+   "questions": 5,
+   "regionalQuestions": 0,
+   "brands": 131,
+   "aiCount": 6,
+   "minTrials": 20,
+   "leaderRate": 0.517,
+   "secondRate": 0.467,
+   "agree": 5,
+   "computedAt": "2026-12-22T07:42:02.182Z"
+  },
+  "services-travel-rideshare": {
+   "name": "택시 및 차량호출 서비스",
+   "parent": "여행 및 교통",
+   "root": "서비스",
+   "questions": 4,
+   "regionalQuestions": 0,
+   "brands": 80,
+   "aiCount": 6,
+   "minTrials": 16,
+   "leaderRate": 0.563,
+   "secondRate": 0.438,
+   "agree": 2,
+   "computedAt": "2026-12-22T07:38:00.937Z"
+  },
   "software-ai-assistants": {
    "name": "AI 어시스턴트 및 챗봇",
    "parent": "AI 및 자동화",
@@ -1641,6 +2313,20 @@
    "agree": 4,
    "computedAt": "2026-12-18T16:46:01.018Z"
   },
+  "software-creative-3d": {
+   "name": "3D 모델링 및 애니메이션 소프트웨어",
+   "parent": "크리에이티브 및 디자인",
+   "root": "소프트웨어 및 디지털 제품",
+   "questions": 3,
+   "regionalQuestions": 0,
+   "brands": 44,
+   "aiCount": 6,
+   "minTrials": 12,
+   "leaderRate": 1,
+   "secondRate": 0.625,
+   "agree": 6,
+   "computedAt": "2026-12-22T07:43:02.037Z"
+  },
   "software-creative-graphics": {
    "name": "그래픽 디자인 소프트웨어",
    "parent": "크리에이티브 및 디자인",
@@ -1682,6 +2368,20 @@
    "secondRate": 0.5,
    "agree": 6,
    "computedAt": "2026-12-21T07:20:02.450Z"
+  },
+  "software-creative-videoediting": {
+   "name": "영상 편집 소프트웨어",
+   "parent": "크리에이티브 및 디자인",
+   "root": "소프트웨어 및 디지털 제품",
+   "questions": 6,
+   "regionalQuestions": 0,
+   "brands": 67,
+   "aiCount": 6,
+   "minTrials": 24,
+   "leaderRate": 0.91,
+   "secondRate": 0.5,
+   "agree": 6,
+   "computedAt": "2026-12-22T07:38:01.313Z"
   },
   "software-data-bi": {
    "name": "비즈니스 인텔리전스(BI) 도구",
@@ -1767,6 +2467,34 @@
    "agree": 6,
    "computedAt": "2026-12-19T15:05:02.921Z"
   },
+  "software-development-monitoring": {
+   "name": "모니터링 및 옵저버빌리티 도구",
+   "parent": "개발 및 기술",
+   "root": "소프트웨어 및 디지털 제품",
+   "questions": 3,
+   "regionalQuestions": 0,
+   "brands": 102,
+   "aiCount": 6,
+   "minTrials": 12,
+   "leaderRate": 0.653,
+   "secondRate": 0.597,
+   "agree": 3,
+   "computedAt": "2026-12-22T07:38:01.675Z"
+  },
+  "software-development-nocode": {
+   "name": "노코드 및 로우코드 플랫폼",
+   "parent": "개발 및 기술",
+   "root": "소프트웨어 및 디지털 제품",
+   "questions": 3,
+   "regionalQuestions": 0,
+   "brands": 72,
+   "aiCount": 6,
+   "minTrials": 12,
+   "leaderRate": 0.75,
+   "secondRate": 0.653,
+   "agree": 5,
+   "computedAt": "2026-12-22T07:43:02.429Z"
+  },
   "software-ecommerce-platforms": {
    "name": "이커머스 플랫폼",
    "parent": "이커머스 및 쇼핑",
@@ -1794,6 +2522,34 @@
    "secondRate": 0.264,
    "agree": 2,
    "computedAt": "2026-12-21T07:24:04.735Z"
+  },
+  "software-ecommerce-secondhand": {
+   "name": "중고거래 앱",
+   "parent": "이커머스 및 쇼핑",
+   "root": "소프트웨어 및 디지털 제품",
+   "questions": 4,
+   "regionalQuestions": 0,
+   "brands": 58,
+   "aiCount": 6,
+   "minTrials": 16,
+   "leaderRate": 0.708,
+   "secondRate": 0.51,
+   "agree": 6,
+   "computedAt": "2026-12-22T07:43:02.823Z"
+  },
+  "software-ecommerce-shopping": {
+   "name": "쇼핑 앱 및 오픈마켓",
+   "parent": "이커머스 및 쇼핑",
+   "root": "소프트웨어 및 디지털 제품",
+   "questions": 7,
+   "regionalQuestions": 0,
+   "brands": 198,
+   "aiCount": 6,
+   "minTrials": 28,
+   "leaderRate": 0.345,
+   "secondRate": 0.274,
+   "agree": 4,
+   "computedAt": "2026-12-22T07:38:02.210Z"
   },
   "software-ecommerce-sitebuilders": {
    "name": "웹사이트 빌더",
@@ -1850,6 +2606,20 @@
    "secondRate": 0.368,
    "agree": 5,
    "computedAt": "2026-12-21T07:24:05.157Z"
+  },
+  "software-entertainment-live": {
+   "name": "라이브 스트리밍 플랫폼",
+   "parent": "엔터테인먼트 및 미디어 앱",
+   "root": "소프트웨어 및 디지털 제품",
+   "questions": 4,
+   "regionalQuestions": 0,
+   "brands": 52,
+   "aiCount": 6,
+   "minTrials": 16,
+   "leaderRate": 0.896,
+   "secondRate": 0.823,
+   "agree": 5,
+   "computedAt": "2026-12-22T07:38:02.559Z"
   },
   "software-entertainment-musicstreaming": {
    "name": "음악 스트리밍 앱",
@@ -1935,6 +2705,20 @@
    "agree": 6,
    "computedAt": "2026-12-21T07:20:04.824Z"
   },
+  "software-finance-erp": {
+   "name": "ERP",
+   "parent": "재무 및 회계 소프트웨어",
+   "root": "소프트웨어 및 디지털 제품",
+   "questions": 6,
+   "regionalQuestions": 0,
+   "brands": 137,
+   "aiCount": 6,
+   "minTrials": 24,
+   "leaderRate": 0.688,
+   "secondRate": 0.403,
+   "agree": 5,
+   "computedAt": "2026-12-22T07:38:02.930Z"
+  },
   "software-finance-tax": {
    "name": "세금 신고 소프트웨어",
    "parent": "재무 및 회계 소프트웨어",
@@ -1991,6 +2775,20 @@
    "agree": 2,
    "computedAt": "2026-12-21T07:25:01.350Z"
   },
+  "software-health-telemedicine": {
+   "name": "비대면 진료 및 병원 예약 앱",
+   "parent": "건강 및 피트니스 앱",
+   "root": "소프트웨어 및 디지털 제품",
+   "questions": 5,
+   "regionalQuestions": 0,
+   "brands": 55,
+   "aiCount": 6,
+   "minTrials": 20,
+   "leaderRate": 0.85,
+   "secondRate": 0.617,
+   "agree": 6,
+   "computedAt": "2026-12-22T07:38:03.382Z"
+  },
   "software-hr-ats": {
    "name": "채용 관리 시스템(ATS)",
    "parent": "인사 및 채용 소프트웨어",
@@ -2019,6 +2817,20 @@
    "agree": 4,
    "computedAt": "2026-12-21T07:20:05.506Z"
   },
+  "software-hr-jobs": {
+   "name": "채용 플랫폼",
+   "parent": "인사 및 채용 소프트웨어",
+   "root": "소프트웨어 및 디지털 제품",
+   "questions": 6,
+   "regionalQuestions": 0,
+   "brands": 89,
+   "aiCount": 6,
+   "minTrials": 24,
+   "leaderRate": 0.681,
+   "secondRate": 0.66,
+   "agree": 4,
+   "computedAt": "2026-12-22T07:38:03.842Z"
+  },
   "software-hr-payroll": {
    "name": "급여 관리 소프트웨어",
    "parent": "인사 및 채용 소프트웨어",
@@ -2032,6 +2844,20 @@
    "secondRate": 0.427,
    "agree": 2,
    "computedAt": "2026-12-21T07:25:01.719Z"
+  },
+  "software-industry-booking": {
+   "name": "매장 예약 및 고객관리",
+   "parent": "산업별 전문 소프트웨어",
+   "root": "소프트웨어 및 디지털 제품",
+   "questions": 5,
+   "regionalQuestions": 0,
+   "brands": 173,
+   "aiCount": 6,
+   "minTrials": 20,
+   "leaderRate": 0.225,
+   "secondRate": 0.242,
+   "agree": 3,
+   "computedAt": "2026-12-22T07:43:03.323Z"
   },
   "software-industry-construction": {
    "name": "건설 관리 소프트웨어",
@@ -2061,6 +2887,20 @@
    "agree": 5,
    "computedAt": "2026-12-21T07:25:02.065Z"
   },
+  "software-industry-medical": {
+   "name": "의료기관 운영 소프트웨어",
+   "parent": "산업별 전문 소프트웨어",
+   "root": "소프트웨어 및 디지털 제품",
+   "questions": 3,
+   "regionalQuestions": 0,
+   "brands": 78,
+   "aiCount": 6,
+   "minTrials": 12,
+   "leaderRate": 0.611,
+   "secondRate": 0.486,
+   "agree": 5,
+   "computedAt": "2026-12-22T07:38:04.197Z"
+  },
   "software-industry-realestate": {
    "name": "부동산 소프트웨어",
    "parent": "산업별 전문 소프트웨어",
@@ -2088,6 +2928,34 @@
    "secondRate": 0.569,
    "agree": 6,
    "computedAt": "2026-12-19T15:07:02.660Z"
+  },
+  "software-lifestyle-pc-utilities": {
+   "name": "PC 유틸리티",
+   "parent": "라이프스타일 및 유틸리티",
+   "root": "소프트웨어 및 디지털 제품",
+   "questions": 5,
+   "regionalQuestions": 0,
+   "brands": 125,
+   "aiCount": 6,
+   "minTrials": 20,
+   "leaderRate": 0.225,
+   "secondRate": 0.217,
+   "agree": 1,
+   "computedAt": "2026-12-22T07:39:00.552Z"
+  },
+  "software-lifestyle-realestate": {
+   "name": "부동산 앱",
+   "parent": "라이프스타일 및 유틸리티",
+   "root": "소프트웨어 및 디지털 제품",
+   "questions": 5,
+   "regionalQuestions": 0,
+   "brands": 82,
+   "aiCount": 6,
+   "minTrials": 20,
+   "leaderRate": 0.792,
+   "secondRate": 0.625,
+   "agree": 6,
+   "computedAt": "2026-12-22T07:43:03.691Z"
   },
   "software-lifestyle-search": {
    "name": "검색 엔진",
@@ -2117,6 +2985,20 @@
    "agree": 1,
    "computedAt": "2026-12-21T07:25:02.517Z"
   },
+  "software-marketing-ads": {
+   "name": "디지털 광고 플랫폼",
+   "parent": "마케팅 및 영업 소프트웨어",
+   "root": "소프트웨어 및 디지털 제품",
+   "questions": 5,
+   "regionalQuestions": 0,
+   "brands": 155,
+   "aiCount": 6,
+   "minTrials": 20,
+   "leaderRate": 0.717,
+   "secondRate": 0.517,
+   "agree": 6,
+   "computedAt": "2026-12-22T07:43:04.103Z"
+  },
   "software-marketing-crm": {
    "name": "CRM 소프트웨어",
    "parent": "마케팅 및 영업 소프트웨어",
@@ -2145,6 +3027,20 @@
    "agree": 3,
    "computedAt": "2026-12-21T07:21:01.342Z"
   },
+  "software-marketing-seo": {
+   "name": "SEO 도구",
+   "parent": "마케팅 및 영업 소프트웨어",
+   "root": "소프트웨어 및 디지털 제품",
+   "questions": 4,
+   "regionalQuestions": 0,
+   "brands": 91,
+   "aiCount": 6,
+   "minTrials": 16,
+   "leaderRate": 0.688,
+   "secondRate": 0.635,
+   "agree": 4,
+   "computedAt": "2026-12-22T07:39:00.994Z"
+  },
   "software-marketing-social": {
    "name": "소셜 미디어 관리 도구",
    "parent": "마케팅 및 영업 소프트웨어",
@@ -2172,6 +3068,20 @@
    "secondRate": 0.813,
    "agree": 1,
    "computedAt": "2026-12-19T15:07:03.333Z"
+  },
+  "software-productivity-groupware": {
+   "name": "그룹웨어 및 협업툴",
+   "parent": "생산성 및 비즈니스",
+   "root": "소프트웨어 및 디지털 제품",
+   "questions": 6,
+   "regionalQuestions": 0,
+   "brands": 147,
+   "aiCount": 6,
+   "minTrials": 24,
+   "leaderRate": 0.375,
+   "secondRate": 0.382,
+   "agree": 4,
+   "computedAt": "2026-12-22T07:43:04.670Z"
   },
   "software-productivity-notes": {
    "name": "메모 및 노트 앱",
@@ -2215,6 +3125,48 @@
    "agree": 3,
    "computedAt": "2026-12-19T15:07:03.626Z"
   },
+  "software-productivity-storage": {
+   "name": "클라우드 스토리지 및 파일 공유",
+   "parent": "생산성 및 비즈니스",
+   "root": "소프트웨어 및 디지털 제품",
+   "questions": 6,
+   "regionalQuestions": 0,
+   "brands": 98,
+   "aiCount": 6,
+   "minTrials": 24,
+   "leaderRate": 0.694,
+   "secondRate": 0.59,
+   "agree": 5,
+   "computedAt": "2026-12-22T07:40:02.037Z"
+  },
+  "software-security-antivirus": {
+   "name": "백신 및 엔드포인트 보안",
+   "parent": "보안 및 개인정보",
+   "root": "소프트웨어 및 디지털 제품",
+   "questions": 5,
+   "regionalQuestions": 0,
+   "brands": 141,
+   "aiCount": 6,
+   "minTrials": 20,
+   "leaderRate": 0.458,
+   "secondRate": 0.308,
+   "agree": 5,
+   "computedAt": "2026-12-22T07:40:02.592Z"
+  },
+  "software-security-identity": {
+   "name": "ID 및 접근 관리 도구",
+   "parent": "보안 및 개인정보",
+   "root": "소프트웨어 및 디지털 제품",
+   "questions": 3,
+   "regionalQuestions": 0,
+   "brands": 80,
+   "aiCount": 6,
+   "minTrials": 12,
+   "leaderRate": 0.972,
+   "secondRate": 0.597,
+   "agree": 6,
+   "computedAt": "2026-12-22T07:43:05.127Z"
+  },
   "software-security-passwords": {
    "name": "비밀번호 관리자",
    "parent": "보안 및 개인정보",
@@ -2242,6 +3194,20 @@
    "secondRate": 0.764,
    "agree": 5,
    "computedAt": "2026-12-21T07:26:03.144Z"
+  },
+  "software-social-dating": {
+   "name": "데이팅 앱",
+   "parent": "소셜 및 커뮤니케이션",
+   "root": "소프트웨어 및 디지털 제품",
+   "questions": 6,
+   "regionalQuestions": 0,
+   "brands": 86,
+   "aiCount": 6,
+   "minTrials": 24,
+   "leaderRate": 0.569,
+   "secondRate": 0.458,
+   "agree": 4,
+   "computedAt": "2026-12-22T07:40:02.959Z"
   },
   "software-social-messaging": {
    "name": "메신저 앱",
