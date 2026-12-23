@@ -131,10 +131,10 @@ export function bundle(key: string) {
 
 /* ---------- 샘플 지역 (가짜) ---------- */
 const SAMPLE_REGIONS = [
-  { slug: "sample-seoul", name: "샘플시", sido: "샘플시", level: "sido", geo: [37.566, 126.978] as [number, number] },
-  { slug: "sample-seoul-a", name: "샘플시 가구", sido: "샘플시", level: "sigungu", geo: [37.517, 127.047] as [number, number] },
-  { slug: "sample-seoul-b", name: "샘플시 나구", sido: "샘플시", level: "sigungu", geo: [37.566, 126.902] as [number, number] },
-  { slug: "sample-do", name: "샘플도", sido: "샘플도", level: "sido", geo: [35.18, 129.076] as [number, number] },
+  { slug: "sample-seoul", name: "샘플시", sido: "샘플시", level: "sido", geo: [37.566, 126.978] as [number, number], available: true },
+  { slug: "sample-seoul-a", name: "샘플시 가구", sido: "샘플시", level: "sigungu", geo: [37.517, 127.047] as [number, number], available: true },
+  { slug: "sample-seoul-b", name: "샘플시 나구", sido: "샘플시", level: "sigungu", geo: [37.566, 126.902] as [number, number], available: false },
+  { slug: "sample-do", name: "샘플도", sido: "샘플도", level: "sido", geo: [35.18, 129.076] as [number, number], available: true },
 ];
 
 export function regionsFor(leaf: string) {

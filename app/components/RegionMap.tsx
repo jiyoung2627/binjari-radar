@@ -52,7 +52,7 @@ export default function RegionMap({
     }).addTo(m);
     layer.current = L.layerGroup().addTo(m);
     shopLayer.current = L.layerGroup().addTo(m);
-    const pts = regions.filter((r) => r.geo).map((r) => r.geo as [number, number]);
+    const pts = regions.filter((r) => r.geo && r.available).map((r) => r.geo as [number, number]);
     if (pts.length) m.fitBounds(L.latLngBounds(pts), { padding: [24, 24], maxZoom: 11 });
     else m.setView([36.4, 127.9], 6);
     map.current = m;
@@ -74,29 +74,34 @@ export default function RegionMap({
     const g = layer.current;
     if (!g) return;
     g.clearLayers();
-    const ordered = [...regions].sort((a, b) => Number(a.slug === selected) - Number(b.slug === selected));
+    // 데이터 없는 지역은 아래에, 고른 지역은 맨 위에 그린다
+    const ordered = [...regions].sort(
+      (a, b) => Number(a.available) - Number(b.available) || Number(a.slug === selected) - Number(b.slug === selected),
+    );
     for (const r of ordered) {
       if (!r.geo) continue;
       const t = tiers[r.slug];
       const on = r.slug === selected;
       const color = t ? TIER_COLOR[t] : "#7d8a85";
+      const none = !r.available;
       const short = r.name.split(" ").pop() ?? r.name;
       // 지도 핀 모양: 뾰족한 끝이 지역 위치를 가리킨다
       const w = on ? 26 : 16;
       const h = Math.round(w * 1.33);
       const icon = L.divIcon({
-        className: on ? "region-pin is-on" : t ? "region-pin is-loaded" : "region-pin",
+        className: on ? "region-pin is-on" : none ? "region-pin is-none" : t ? "region-pin is-loaded" : "region-pin",
         html:
           `<svg class="rp-svg" width="${w}" height="${h}" viewBox="0 0 24 32" aria-hidden="true">` +
-          `<path d="M12 31s10-10.4 10-18.5A10 10 0 0 0 2 12.5C2 20.6 12 31 12 31Z" fill="${color}" stroke="${on ? "#17201d" : "#ffffff"}" stroke-width="${on ? 2 : 1.6}"/>` +
-          `<circle cx="12" cy="12.5" r="${on ? 4 : 3.6}" fill="#ffffff"/></svg>` +
+          `<path d="M12 31s10-10.4 10-18.5A10 10 0 0 0 2 12.5C2 20.6 12 31 12 31Z" fill="${none ? "#ffffff" : color}" stroke="${on ? "#17201d" : none ? "#a9b3af" : "#ffffff"}" stroke-width="${on ? 2 : none ? 2 : 1.6}"/>` +
+          (none ? "" : `<circle cx="12" cy="12.5" r="${on ? 4 : 3.6}" fill="#ffffff"/>`) +
+          `</svg>` +
           (on ? `<span class="rp-label">${esc(short)}</span>` : ""),
         iconSize: [w, h],
         iconAnchor: [w / 2, h],
         tooltipAnchor: [0, -h],
       });
-      L.marker(r.geo, { icon, keyboard: false, zIndexOffset: on ? 500 : 0, title: r.name })
-        .bindTooltip(r.name, { direction: "top" })
+      L.marker(r.geo, { icon, keyboard: false, zIndexOffset: on ? 500 : none ? -200 : 0, title: r.name })
+        .bindTooltip(none ? `${r.name}: 아직 이 업종 데이터가 없어요` : r.name, { direction: "top" })
         .on("click", () => pick.current(r.slug))
         .addTo(g);
     }

@@ -902,3 +902,6 @@ a.who-made:hover { background: var(--open-soft); }
 .region-pin.is-loaded .rp-svg, .region-pin.is-on .rp-svg { opacity: 1; }
 .region-pin .rp-label { bottom: calc(100% + 4px); }
 .map-legend .lg-pin { vertical-align: -2px; margin-left: 2px; }
+/* 데이터 없는 지역: 회색 빈 핀 */
+.region-pin.is-none .rp-svg { opacity: 0.9; filter: none; }
+.region-missing { margin: 8px 0 0; padding: 10px 14px; border-radius: var(--r-sm); background: var(--field); font-size: 14px; color: var(--ink); }

@@ -7,6 +7,7 @@ import { TIER_LABEL, seatCaption, tierOf } from "@/lib/opportunity";
 import { compareToNational, type RegionalMetrics } from "@/lib/regional";
 import { weekLabel } from "@/lib/week";
 import Seats from "./Seats";
+import { josa } from "@/lib/josa";
 import type { Tier } from "@/lib/opportunity";
 import type { Shop } from "./RegionMap";
 
@@ -57,6 +58,8 @@ export default function RegionPicker({
   const asked = useRef(0);
   // 불러온 지역의 경쟁 상황: 지도에 색으로 칠한다
   const [tiers, setTiers] = useState<Record<string, Tier>>({});
+  // 데이터 없는 지역 핀을 눌렀을 때 알려 주기
+  const [missing, setMissing] = useState("");
   // 이 지역에서 AI가 추천한 가게의 위치 (카카오 장소 검색, 실시간으로만 쓰고 저장하지 않음)
   const [shops, setShops] = useState<{ status: "idle" | "loading" | "done" | "off" | "error"; list: Shop[] }>({ status: "idle", list: [] });
 
@@ -110,12 +113,13 @@ export default function RegionPicker({
       <label className="region-pick">
         <span>창업할 지역</span>
         <select className="select" value={region} onChange={(e) => setRegion(e.target.value)}>
-          <option value="">지역을 골라 주세요 ({regions.length}곳)</option>
+          <option value="">지역을 골라 주세요 (데이터 있는 곳 {regions.filter((r) => r.available).length}곳)</option>
           {groups.map(([sido, list]) => (
             <optgroup key={sido} label={sido}>
               {list.map((r) => (
-                <option key={r.slug} value={r.slug}>
+                <option key={r.slug} value={r.slug} disabled={!r.available}>
                   {r.level === "sido" ? `${r.name} 전체` : r.name}
+                  {r.available ? "" : " (데이터 없음)"}
                 </option>
               ))}
             </optgroup>
@@ -125,7 +129,26 @@ export default function RegionPicker({
 
       {regions.some((r) => r.geo) && (
         <div className="region-map-wrap">
-          <RegionMap regions={regions} selected={region} tiers={tiers} shops={shops.list} onSelect={setRegion} />
+          <RegionMap
+            regions={regions}
+            selected={region}
+            tiers={tiers}
+            shops={shops.list}
+            onSelect={(slug) => {
+              const r = regions.find((x) => x.slug === slug);
+              if (r && !r.available) {
+                setMissing(r.name);
+                return;
+              }
+              setMissing("");
+              setRegion(slug);
+            }}
+          />
+          {missing && (
+            <p className="region-missing" role="status">
+              {josa(missing, "은/는")} GenRank.com이 아직 이 업종을 물어보지 않아서 결과가 없어요. 가까운 다른 지역을 골라 보세요.
+            </p>
+          )}
           <p className="map-legend" aria-hidden>
             <svg className="lg-pin" width="11" height="15" viewBox="0 0 24 32">
               <path d="M12 31s10-10.4 10-18.5A10 10 0 0 0 2 12.5C2 20.6 12 31 12 31Z" fill="#7d8a85" />
@@ -133,6 +156,10 @@ export default function RegionPicker({
             </svg>{" "}
             지역 (누르면 골라요)
             <span className="lg-dot" /> AI가 추천한 가게 (클수록 자주 추천)
+            <svg className="lg-pin" width="11" height="15" viewBox="0 0 24 32" style={{ marginLeft: 12 }}>
+              <path d="M12 31s10-10.4 10-18.5A10 10 0 0 0 2 12.5C2 20.6 12 31 12 31Z" fill="#fff" stroke="#a9b3af" strokeWidth="2" />
+            </svg>{" "}
+            아직 데이터 없는 지역
           </p>
           <p className="region-map-note">
             {!region && "핀을 누르면 그 지역을 골라요. 지역을 고르면 그 지역에서 AI가 추천한 가게들이 동그라미로 지도에 나와요."}

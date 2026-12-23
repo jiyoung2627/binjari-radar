@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { GenRankError, friendlyError, getCategoryBundle, getRegionsFor } from "@/lib/genrank";
+import { GenRankError, friendlyError, getCategoryBundle, getAllRegionsFor } from "@/lib/genrank";
 import RegionPicker from "../../components/RegionPicker";
 import CopyLink from "../../components/CopyLink";
 import JumpButton from "../../components/JumpButton";
@@ -85,7 +85,9 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
 
   const { detail, rankings, matrix, questions, citations } = data;
   // 지역 질문이 있는 업종이면 "우리 동네에서는?"을 보여준다 (지역 목록은 하루 1번만 불러옴)
-  const regions = await getRegionsFor(key).catch(() => []);
+  const allRegions = await getAllRegionsFor(key).catch(() => []);
+  // 지역 데이터가 하나라도 있으면 "우리 동네" 구역을 보여 준다 (지도에는 데이터 없는 지역도 회색으로)
+  const regions = allRegions.filter((r) => r.available);
   const m = metricsFromMatrix(matrix.surfaces, matrix.rows);
   const consensus = consensusOf(matrix.surfaces, matrix.rows);
   const parent = detail.ancestors[detail.ancestors.length - 1];
@@ -173,7 +175,7 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
             GenRank.com은 이 업종을 지역마다 따로 물어봐요. 창업할 지역을 고르면, 그 지역의 경쟁 상황을 전국과 나란히
             보여줘요. 가게 수가 아니라 AI 추천이 얼마나 몰리는지예요.
           </p>
-          <RegionPicker leaf={key} regions={regions} nationalRate={m.leaderRate} />
+          <RegionPicker leaf={key} regions={allRegions} nationalRate={m.leaderRate} />
         </section>
       )}
 

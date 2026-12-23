@@ -66,19 +66,32 @@ type RegionRaw = {
   leaves?: { key: string; published: boolean; weeks_measured: number }[];
 };
 
-export type RegionOption = { slug: string; name: string; sido: string; level: "sido" | "sigungu" | string; geo: [number, number] | null };
+export type RegionOption = {
+  slug: string;
+  name: string;
+  sido: string;
+  level: "sido" | "sigungu" | string;
+  geo: [number, number] | null;
+  /** 이 업종의 지역 질문 결과가 있는지 (없으면 지도에 회색 빈 핀, 목록에서는 고를 수 없음) */
+  available: boolean;
+};
 
 /** 이 업종의 지역 질문이 공개된 지역 목록. 시·도 이름순, 시·도 다음에 그 안의 시·군·구 */
 export async function getRegionsFor(leaf: string): Promise<RegionOption[]> {
+  return (await getAllRegionsFor(leaf)).filter((r) => r.available);
+}
+
+/** 모든 지역 + 이 업종 데이터가 있는지 표시. 아직 데이터가 없는 지역도 지도에 보여 주려고 쓴다 */
+export async function getAllRegionsFor(leaf: string): Promise<RegionOption[]> {
   if (isSampleMode()) return sample.regionsFor(leaf);
   const { regions } = await get<{ regions: RegionRaw[] }>("/regions", {}, 86400);
   const byId = new Map(regions.map((r) => [r.id, r]));
   const out: RegionOption[] = [];
   for (const r of regions) {
-    if (!(r.leaves ?? []).some((l) => l.key === leaf && l.published)) continue;
+    const available = (r.leaves ?? []).some((l) => l.key === leaf && l.published);
     const parent = r.parent_id ? byId.get(r.parent_id) : undefined;
     const sido = r.level === "sido" ? r.name_ko : (parent?.name_ko ?? "");
-    out.push({ slug: r.slug, name: r.level === "sido" ? r.name_ko : `${sido} ${r.name_ko}`.trim(), sido, level: r.level, geo: geoOf(r.slug, sido) });
+    out.push({ slug: r.slug, name: r.level === "sido" ? r.name_ko : `${sido} ${r.name_ko}`.trim(), sido, level: r.level, geo: geoOf(r.slug, sido), available });
   }
   return out.sort((a, b) => a.sido.localeCompare(b.sido, "ko") || (a.level === "sido" ? -1 : b.level === "sido" ? 1 : a.name.localeCompare(b.name, "ko")));
 }
