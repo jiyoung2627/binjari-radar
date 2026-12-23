@@ -13,6 +13,12 @@ import { CompareDialog, CompareTray, MAX_COMPARE } from "./Compare";
 import { searchRows } from "@/lib/search";
 
 type Sort = "open" | "locked" | "data";
+
+/** 서버와 브라우저가 늘 같은 글자를 만들도록, 한국 시간 날짜를 직접 만든다 */
+function kstDate(iso: string) {
+  const d = new Date(Date.parse(iso) + 9 * 3600_000);
+  return `${d.getUTCFullYear()}년 ${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일`;
+}
 type Kind = "store" | "product" | "all";
 
 /** 가게·서비스 창업 업종인지(서비스 분야), 제품 브랜드인지 */
@@ -176,7 +182,7 @@ export default function Explorer({ rows, updatedAt, week }: { rows: Row[]; updat
                 {oldCount > 0 && <> 그중 {oldCount}개 업종은 아직 지난 데이터라 매일 차례로 바뀌어요.</>}
               </>
             ) : (
-              <>매일 아침 새 업종이 계산돼서 조금씩 늘어나요.</>
+              <>출처: GenRank.com. 새 주 데이터가 나오면 자동으로 다시 계산해요.</>
             )}
           </p>
         </div>
@@ -320,7 +326,7 @@ export default function Explorer({ rows, updatedAt, week }: { rows: Row[]; updat
       <p className="list-note">
         실제로는 AI 6곳에 4주 동안 수십 번 물은 결과를 10번 기준으로 바꾼 값이에요. 횟수와 단계 구분은 이 서비스가
         GenRank.com 데이터로 계산했어요. <MethodButton>계산 방법 보기</MethodButton>
-        {updatedAt && <> (마지막 계산 {new Date(updatedAt).toLocaleDateString("ko-KR")})</>}
+        {updatedAt && <> (마지막 계산 {kstDate(updatedAt)})</>}
       </p>
     </section>
   );
