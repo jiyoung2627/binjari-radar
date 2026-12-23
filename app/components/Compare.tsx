@@ -10,6 +10,7 @@ import { josa } from "@/lib/josa";
 import CloseIcon from "./CloseIcon";
 import Seats from "./Seats";
 import CopyLink from "./CopyLink";
+import { useBackToClose } from "./useBackToClose";
 
 export const MAX_COMPARE = 3;
 
@@ -86,6 +87,7 @@ export function CompareDialog({
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  useBackToClose(open, onClose);
 
   useEffect(() => {
     const d = ref.current;

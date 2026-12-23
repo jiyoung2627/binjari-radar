@@ -102,8 +102,20 @@ export default function Explorer({ rows, updatedAt, week }: { rows: Row[]; updat
       setTier("all");
       setRoot("");
     };
+    // 업종 창의 "둘러보기": 그 단계로 거르고 목록으로 내려간다
+    const onTier = (e: Event) => {
+      const t = (e as CustomEvent<Tier>).detail;
+      setTier(t);
+      setRoot("");
+      setQ("");
+      setTimeout(() => document.getElementById("list")?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+    };
     window.addEventListener("binjari:search", on);
-    return () => window.removeEventListener("binjari:search", on);
+    window.addEventListener("binjari:tier", onTier);
+    return () => {
+      window.removeEventListener("binjari:search", on);
+      window.removeEventListener("binjari:tier", onTier);
+    };
   }, []);
 
   // 비교: 담은 업종 키(순서 유지), 비교 창 열림
@@ -120,7 +132,11 @@ export default function Explorer({ rows, updatedAt, week }: { rows: Row[]; updat
   useEffect(() => {
     const sp = new URLSearchParams(window.location.search);
     const t = sp.get("tier");
-    if (t === "open" || t === "contested" || t === "locked") setTier(t);
+    if (t === "open" || t === "contested" || t === "locked") {
+      setTier(t);
+      // 업종 창의 "둘러보기"로 왔으면 걸러진 목록이 바로 보이게 내려간다
+      setTimeout(() => document.getElementById("list")?.scrollIntoView({ block: "start" }), 50);
+    }
     const keys = (sp.get("cmp") ?? "").split(",").filter((k) => byKey.has(k)).slice(0, MAX_COMPARE);
     if (keys.length) setPicked(keys);
     if (keys.length >= 2) setCmpOpen(true);

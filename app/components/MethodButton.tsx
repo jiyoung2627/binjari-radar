@@ -5,6 +5,7 @@ import CloseIcon from "./CloseIcon";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import MethodContent from "./MethodContent";
+import { useBackToClose } from "./useBackToClose";
 
 /** "계산 방법"을 누르면 페이지를 옮기지 않고 그 자리에서 창으로 보여준다 */
 export default function MethodButton({
@@ -18,6 +19,7 @@ export default function MethodButton({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
+  useBackToClose(open, () => setOpen(false));
   // 창은 문서 맨 끝(body)에 붙인다: 이 버튼이 문단(<p>) 안에 있어도 HTML 구조가 깨지지 않게
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);

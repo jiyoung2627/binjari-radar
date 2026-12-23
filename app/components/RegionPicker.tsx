@@ -163,6 +163,7 @@ export default function RegionPicker({
           </p>
           <p className="region-map-note">
             {!region && "핀을 누르면 그 지역을 골라요. 지역을 고르면 그 지역에서 AI가 추천한 가게들이 동그라미로 지도에 나와요."}
+            <span className="touch-only"> 휴대폰에서는 두 손가락으로 지도를 키우거나 줄여요.</span>
             {region && shops.status === "loading" && "이 지역에서 AI가 추천한 가게의 위치를 찾는 중이에요…"}
             {region && shops.status === "done" && (
               <>

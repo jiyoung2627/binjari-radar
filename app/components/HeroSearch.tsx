@@ -21,11 +21,16 @@ export default function HeroSearch({ items }: { items: SearchItem[] }) {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
+  // 업종을 골라 창을 열면 결과 목록을 접는다. 다시 입력하거나 검색창을 누르면 펼친다
+  const [folded, setFolded] = useState(false);
   const listId = useId();
   const hits = useMemo(() => (q.trim() ? searchRows(items, q).slice(0, 6) : []), [items, q]);
   const all = useMemo(() => (q.trim() ? searchRows(items, q).length : 0), [items, q]);
 
-  const open = (key: string) => router.push(`/c/${encodeURIComponent(key)}`, { scroll: false });
+  const open = (key: string) => {
+    setFolded(true);
+    router.push(`/c/${encodeURIComponent(key)}`, { scroll: false });
+  };
 
   return (
     <div className="hs">
@@ -45,11 +50,13 @@ export default function HeroSearch({ items }: { items: SearchItem[] }) {
           placeholder="예: 카페, 미용실, 헬스장"
           value={q}
           role="combobox"
-          aria-expanded={hits.length > 0}
+          aria-expanded={hits.length > 0 && !folded}
           aria-controls={listId}
+          onFocus={() => setFolded(false)}
           aria-activedescendant={hits[active] ? `${listId}-${active}` : undefined}
           onChange={(e) => {
             setQ(e.target.value);
+            setFolded(false);
             setActive(0);
           }}
           onKeyDown={(e) => {
@@ -80,7 +87,7 @@ export default function HeroSearch({ items }: { items: SearchItem[] }) {
         </div>
       )}
 
-      {q.trim() && (
+      {q.trim() && !folded && (
         <div className="hs-results">
           {hits.length > 0 ? (
             <ul id={listId} role="listbox" aria-label="찾은 업종">
@@ -91,6 +98,7 @@ export default function HeroSearch({ items }: { items: SearchItem[] }) {
                     scroll={false}
                     className={i === active ? "hs-hit is-active" : "hs-hit"}
                     onMouseEnter={() => setActive(i)}
+                    onClick={() => setFolded(true)}
                   >
                     <span className="hs-name">
                       {r.name}

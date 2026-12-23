@@ -44,7 +44,9 @@ export default function RegionMap({
   // 지도 만들기 (한 번)
   useEffect(() => {
     if (!box.current || map.current) return;
-    const m = L.map(box.current, { zoomControl: true, scrollWheelZoom: false, attributionControl: true });
+    // 휴대폰: 한 손가락으로 쓸면 지도 대신 창이 내려가게 (지도에 손가락이 걸려 스크롤이 막히지 않게)
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    const m = L.map(box.current, { zoomControl: true, scrollWheelZoom: false, attributionControl: true, dragging: !touch });
     // OpenStreetMap 기본 지도 (키 없이 쓰고, 출처를 지도 아래에 적는다)
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 18,

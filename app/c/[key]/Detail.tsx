@@ -4,6 +4,7 @@ import { GenRankError, friendlyError, getCategoryBundle, getAllRegionsFor } from
 import RegionPicker from "../../components/RegionPicker";
 import CopyLink from "../../components/CopyLink";
 import JumpButton from "../../components/JumpButton";
+import BrowseTier from "../../components/BrowseTier";
 import { TIER_LABEL, seatCaption, consensusOf, isLowData, metricsFromMatrix, tierOf, timesInTen, timesText, MIN_TRIALS, type Tier } from "@/lib/opportunity";
 import Seats from "../../components/Seats";
 import { weekLabel } from "@/lib/week";
@@ -190,7 +191,7 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
           </ul>
           {tier !== "open" && (
             <p className="guide-link">
-              <a href="/?tier=open">빈자리 많은 업종 둘러보기</a>
+              <BrowseTier tier="open">빈자리 많은 업종 둘러보기</BrowseTier>
             </p>
           )}
         </section>
