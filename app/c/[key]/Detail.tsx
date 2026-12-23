@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GenRankError, friendlyError, getCategoryBundle, getRegionsFor } from "@/lib/genrank";
 import RegionPicker from "../../components/RegionPicker";
+import CopyLink from "../../components/CopyLink";
 import { TIER_LABEL, consensusOf, isLowData, metricsFromMatrix, tierOf, timesInTen, timesText, MIN_TRIALS, type Tier } from "@/lib/opportunity";
 import Seats from "../../components/Seats";
 import { weekLabel } from "@/lib/week";
@@ -122,6 +123,7 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
             출처: GenRank.com{rankings.week_start ? `, ${weekLabel(rankings.week_start)} 데이터` : ""}. AI 답변은 그 주까지 최근 4주를
             모은 거예요.
           </p>
+          <CopyLink label="이 업종 링크 복사" />
         </div>
         {m && (
           <div className={`score score-${tier}`}>

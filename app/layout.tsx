@@ -6,6 +6,8 @@ import MethodButton from "./components/MethodButton";
 import { isSampleMode } from "@/lib/genrank";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://binjari-radar.vercel.app"),
+  openGraph: { type: "website", locale: "ko_KR", siteName: "빈자리 레이더" },
   title: "빈자리 레이더 — AI 추천 속 아직 1등이 없는 업종 찾기",
   description:
     "AI에게 10번 물었을 때 1등 브랜드가 몇 번 추천되는지로, 아직 강자가 없는 업종을 찾아주는 예비 창업자용 도구 (출처: GenRank.com)",

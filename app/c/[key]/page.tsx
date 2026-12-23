@@ -1,3 +1,4 @@
+import { TIER_LABEL, metricsFromMatrix, tierOf, timesText } from "@/lib/opportunity";
 import { getCategories, getCategoryBundle } from "@/lib/genrank";
 import CategoryDetail from "./Detail";
 
@@ -16,8 +17,15 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Params) {
   const { key } = await params;
   try {
-    const { detail } = await getCategoryBundle(decodeURIComponent(key));
-    return { title: `${detail.category.name_ko} — 빈자리 레이더` };
+    const { detail, matrix } = await getCategoryBundle(decodeURIComponent(key));
+    const m = metricsFromMatrix(matrix.surfaces, matrix.rows);
+    const name = detail.category.name_ko;
+    const title = `${name} — 빈자리 레이더`;
+    // 링크를 보냈을 때 미리보기에 이 업종의 결과가 한 줄로 보이게
+    const description = m
+      ? `AI에게 '${name}' 추천을 10번 물으면 1등 브랜드는 ${timesText(m.leaderRate)} 추천돼요 (${TIER_LABEL[tierOf(m.leaderRate)]}). 출처: GenRank.com`
+      : `AI 추천 속 '${name}' 업종의 빈자리를 살펴봐요. 출처: GenRank.com`;
+    return { title, description, openGraph: { title, description }, twitter: { card: "summary_large_image", title, description } };
   } catch {
     return { title: "빈자리 레이더" };
   }

@@ -7,6 +7,7 @@ import { TIER_LABEL, timesInTen, timesText } from "@/lib/opportunity";
 import { weekLabel } from "@/lib/week";
 import CloseIcon from "./CloseIcon";
 import Seats from "./Seats";
+import CopyLink from "./CopyLink";
 
 export const MAX_COMPARE = 3;
 
@@ -116,6 +117,7 @@ export function CompareDialog({
           </div>
 
           <p className="cmp-verdict">{verdict(rows)}</p>
+          <CopyLink label="이 비교 링크 복사" />
 
           <div className="cmp-scroll">
             <table className="cmp-table" style={{ "--cols": rows.length } as React.CSSProperties}>
@@ -189,8 +191,8 @@ export function CompareDialog({
           </div>
 
           <p className="cmp-note">
-            출처: GenRank.com{week ? `, ${weekLabel(week)} 데이터` : ""}. 횟수와 단계, 비교 문장은 이 서비스가 계산했어요. 이 창의 주소를
-            보내면 같은 비교를 다른 사람도 볼 수 있어요.
+            출처: GenRank.com{week ? `, ${weekLabel(week)} 데이터` : ""}. 횟수와 단계, 비교 문장은 이 서비스가 계산했어요. 위 링크를 보내면 같은 비교를 다른 사람도
+            볼 수 있어요.
           </p>
         </div>
       )}
