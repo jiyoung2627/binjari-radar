@@ -11,7 +11,18 @@ import type { Tier } from "@/lib/opportunity";
 import type { Shop } from "./RegionMap";
 
 // 지도는 브라우저에서만 그린다 (서버에서는 자리만 잡아 둔다)
-const RegionMap = dynamic(() => import("./RegionMap"), {
+// 지도 코드를 못 받아 오면(예: 오래 열어 둔 창에서 사이트가 새로 배포된 경우) 빈칸 대신 안내를 보여 준다
+function MapFailed() {
+  return (
+    <div className="region-map region-map-loading">
+      지도를 불러오지 못했어요.{" "}
+      <button type="button" className="link-button" onClick={() => window.location.reload()}>
+        새로고침
+      </button>
+    </div>
+  );
+}
+const RegionMap = dynamic(() => import("./RegionMap").catch(() => ({ default: MapFailed })), {
   ssr: false,
   loading: () => <div className="region-map region-map-loading">지도를 불러오는 중이에요…</div>,
 });
