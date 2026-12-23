@@ -851,3 +851,5 @@ a.who-made:hover { background: var(--open-soft); }
 /* 지도 배경을 옅게: 색 필터는 조각 사이에 선을 만들어서, 대신 투명도로 민트 바탕에 녹인다 */
 .region-map .leaflet-tile-pane { filter: none; opacity: 0.62; }
 .region-map { background: #f4faf7; }
+/* 확대·이동 뒤 조각 경계에 남는 머리카락 같은 선까지 가리기 */
+.region-map img.leaflet-tile { outline: 1px solid transparent; width: 256.5px !important; height: 256.5px !important; }
