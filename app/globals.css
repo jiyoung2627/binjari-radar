@@ -848,3 +848,5 @@ a.who-made:hover { background: var(--open-soft); }
 .map-link { font-size: 13px; font-weight: 600; color: var(--open-ink); text-underline-offset: 3px; white-space: nowrap; }
 .region-fine a { color: inherit; text-underline-offset: 3px; }
 @media (max-width: 640px) { .region-map { height: 280px; } }
+/* 지도 배경을 사이트 색에 맞게 옅게 (점은 그대로 또렷하게) */
+.region-map .leaflet-tile-pane { filter: saturate(0.35) contrast(0.92) brightness(1.05); }
