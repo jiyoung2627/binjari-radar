@@ -6,6 +6,7 @@ import type { Row } from "@/lib/data";
 import { TIER_LABEL, seatCaption, timesInTen, timesText } from "@/lib/opportunity";
 import { weekLabel } from "@/lib/week";
 import { bestOn, rankForStartup, type Ranked } from "@/lib/compare";
+import { josa } from "@/lib/josa";
 import CloseIcon from "./CloseIcon";
 import Seats from "./Seats";
 import CopyLink from "./CopyLink";
@@ -26,8 +27,8 @@ function verdict(ranked: Ranked<Row>[]) {
   if (top.length === ranked.length) return "고른 업종은 세 기준 모두 엇비슷해요. 아래 표에서 데이터 양과 지역 결과까지 함께 보고 정해 보세요.";
   const names = top.map((x) => `'${x.row.name}'`).join(", ");
   return top.length > 1
-    ? `새 가게가 AI 추천에 들어가기 가장 좋은 곳은 ${names}예요. 둘은 거의 같은 조건이에요.`
-    : `새 가게가 AI 추천에 들어가기 가장 좋은 곳은 ${names}예요.`;
+    ? `새 가게가 AI 추천에 들어가기 가장 좋은 곳은 ${josa(names, "이에요/예요")}. 둘은 거의 같은 조건이에요.`
+    : `새 가게가 AI 추천에 들어가기 가장 좋은 곳은 ${josa(names, "이에요/예요")}.`;
 }
 
 /** 아래에 붙어 있는 비교함: 담은 업종과 "나란히 비교하기" 버튼 */
