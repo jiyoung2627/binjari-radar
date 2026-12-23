@@ -12,7 +12,32 @@ import { weekLabel } from "@/lib/week";
 import { CompareDialog, CompareTray, MAX_COMPARE } from "./Compare";
 import { searchRows } from "@/lib/search";
 
-type Sort = "open" | "locked" | "data";
+type Sort = "mix" | "open" | "locked" | "data";
+
+/** 글자로 정한 섞기 씨앗 (서버와 브라우저가 같은 순서를 만들게) */
+function seedFrom(text: string) {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+/** 씨앗이 같으면 늘 같은 순서로 섞는다 */
+function shuffled<T>(list: T[], seed: number): T[] {
+  const out = [...list];
+  // mulberry32: 짧고 고르게 섞이는 난수
+  let a = seed | 0;
+  const rand = () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
 
 /** 서버와 브라우저가 늘 같은 글자를 만들도록, 한국 시간 날짜를 직접 만든다 */
 function kstDate(iso: string) {
@@ -53,7 +78,11 @@ export default function Explorer({ rows, updatedAt, week }: { rows: Row[]; updat
   const [q, setQ] = useState("");
   const [root, setRoot] = useState("");
   const [tier, setTier] = useState<Tier | "all">("all");
-  const [sort, setSort] = useState<Sort>("open");
+  // 처음에는 섞어서: 한 단계만 몰려 보이지 않게
+  const [sort, setSort] = useState<Sort>("mix");
+  // 섞는 순서: 서버와 첫 화면은 측정 주로 정한 같은 순서, 화면이 뜬 뒤 방문마다 새로 섞는다
+  const [shuffleSeed, setShuffleSeed] = useState(() => seedFrom(week ?? "binjari"));
+  useEffect(() => setShuffleSeed(Math.floor(Math.random() * 2 ** 31)), []);
   const [hideLow, setHideLow] = useState(false);
   // 처음에는 가게·서비스 창업 업종부터 (그런 업종이 없으면 전체)
   const [kind, setKind] = useState<Kind>(() => (rows.some(isStore) ? "store" : "all"));
@@ -123,6 +152,7 @@ export default function Explorer({ rows, updatedAt, week }: { rows: Row[]; updat
     );
     // 검색어가 있으면 잘 맞는 순서로 (흔히 쓰는 말도 찾음)
     if (q.trim()) return searchRows(base, q);
+    if (sort === "mix") return shuffled(base, shuffleSeed);
     const list = [...base];
     list.sort((a, b) =>
       sort === "open"
@@ -132,12 +162,12 @@ export default function Explorer({ rows, updatedAt, week }: { rows: Row[]; updat
           : b.questions + b.regionalQuestions - (a.questions + a.regionalQuestions),
     );
     return list;
-  }, [kindRows, q, root, tier, sort, hideLow]);
+  }, [kindRows, q, root, tier, sort, hideLow, shuffleSeed]);
 
   // 처음 열 때는 가만히, 사용자가 거르기를 바꿨을 때만 목록에 움직임을 준다
   const [filtered, setFiltered] = useState(false);
   useEffect(() => {
-    setFiltered((f) => f || tier !== "all" || root !== "" || sort !== "open" || hideLow || kind !== "store");
+    setFiltered((f) => f || tier !== "all" || root !== "" || sort !== "mix" || hideLow || kind !== "store");
   }, [tier, root, sort, hideLow, kind]);
 
   const tabs: { t: Tier | "all"; n: number; label: string }[] = [
@@ -222,6 +252,7 @@ export default function Explorer({ rows, updatedAt, week }: { rows: Row[]; updat
           ))}
         </select>
         <select className="select" value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="정렬">
+          <option value="mix">섞어서 보기</option>
           <option value="open">빈자리 많은 순</option>
           <option value="locked">빈자리 적은 순</option>
           <option value="data">데이터 많은 순</option>
