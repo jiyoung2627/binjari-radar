@@ -65,6 +65,7 @@ async function get<T>(path: string, params: Record<string, string | number> = {}
       // 하루 한도는 사이트(업종 상세 화면)와 함께 쓴다 → 30%는 방문자 몫으로 남긴다
       const dayLimit = Number(res.headers.get("x-quota-limit") ?? "0");
       const dayLeft = Number(res.headers.get("x-quota-remaining") ?? "1e9");
+      if (calls === 1) console.log(`하루 한도: ${res.headers.get("x-quota-remaining") ?? "?"}/${res.headers.get("x-quota-limit") ?? "?"}회 남음, 분당 ${res.headers.get("x-ratelimit-limit") ?? "?"}회`);
       if (dayLimit && dayLeft <= Math.max(20, Math.ceil(dayLimit * 0.3))) {
         stopAfterThis = `오늘 한도의 30%(${dayLeft}회)는 사이트 방문자 몫으로 남겨둠`;
       }
