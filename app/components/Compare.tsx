@@ -19,15 +19,18 @@ function gapText(r: Row) {
   return `1등이 2등보다 ${gap}번 더 추천돼요`;
 }
 
-/** 고른 업종 중 1등 쏠림이 가장 적은 곳을 한 문장으로 */
+/** 고른 업종 중 1등 쏠림이 가장 적은 곳을 한 문장으로 (같은 횟수인 업종은 함께 말한다) */
 function verdict(rows: Row[]) {
-  const sorted = [...rows].sort((a, b) => a.leaderRate - b.leaderRate);
-  const best = sorted[0];
-  const next = sorted[1];
-  if (!best || !next) return "";
-  if (timesInTen(best.leaderRate) === timesInTen(next.leaderRate))
-    return `'${best.name}', '${next.name}' 두 업종은 1등 쏠림이 엇비슷해요. 아래에서 2등과의 차이와 AI들의 의견을 같이 보세요.`;
-  return `고른 업종 중에서는 '${best.name}'의 1등 쏠림이 가장 적어요. 10번 중 ${timesText(best.leaderRate)}이라, 새 가게가 AI 추천에 들어갈 자리가 가장 넓어요.`;
+  if (rows.length < 2) return "";
+  const best = Math.min(...rows.map((r) => timesInTen(r.leaderRate)));
+  const ties = rows.filter((r) => timesInTen(r.leaderRate) === best);
+  const times = timesText(ties[0].leaderRate);
+  const names = ties.map((r) => `'${r.name}'`).join(", ");
+  if (ties.length === rows.length)
+    return `고른 업종 모두 1등 브랜드 추천이 10번 중 ${times}으로 엇비슷해요. 아래에서 2등과의 차이와 AI들의 의견을 같이 보세요.`;
+  if (ties.length > 1)
+    return `${names} 업종이 1등 쏠림이 가장 적어요(10번 중 ${times}). 둘 사이는 2등과의 차이와 AI들의 의견으로 비교해 보세요.`;
+  return `고른 업종 중에서는 ${names}의 1등 쏠림이 가장 적어요. 10번 중 ${times}이라, 새 가게가 AI 추천에 들어갈 자리가 가장 넓어요.`;
 }
 
 /** 아래에 붙어 있는 비교함: 담은 업종과 "나란히 비교하기" 버튼 */
@@ -94,7 +97,9 @@ export function CompareDialog({
     document.documentElement.classList.toggle("no-scroll", open);
   }, [open]);
 
-  const best = rows.length ? [...rows].sort((a, b) => a.leaderRate - b.leaderRate)[0] : null;
+  // 1등 쏠림이 가장 적은 업종(같은 횟수면 모두)을 표에서 살짝 강조
+  const bestTimes = rows.length ? Math.min(...rows.map((r) => timesInTen(r.leaderRate))) : -1;
+  const isBest = (r: Row) => timesInTen(r.leaderRate) === bestTimes && rows.some((x) => timesInTen(x.leaderRate) !== bestTimes);
 
   return (
     <dialog
@@ -125,7 +130,7 @@ export function CompareDialog({
                 <tr>
                   <td />
                   {rows.map((r) => (
-                    <th key={r.key} scope="col" className={best && r.key === best.key ? "cmp-best" : undefined}>
+                    <th key={r.key} scope="col" className={isBest(r) ? "cmp-best" : undefined}>
                       <span className="cmp-name">{r.name}</span>
                       <span className={`tag tag-${r.tier}`}>{TIER_LABEL[r.tier]}</span>
                     </th>
