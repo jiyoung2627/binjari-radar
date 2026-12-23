@@ -875,3 +875,23 @@ a.who-made:hover { background: var(--open-soft); }
 .shop-pop a { color: var(--open-ink); font-weight: 600; margin-top: 2px; }
 .region-map .leaflet-popup-content-wrapper { border-radius: 10px; }
 .region-map path:focus, .region-map path:focus-visible { outline: none; }
+
+/* 지도: 지역은 네모(좌석 모양), 가게는 동그라미 */
+.region-pin { display: flex; align-items: center; gap: 5px; overflow: visible; cursor: pointer; }
+.region-pin .rp-sq { flex: none; width: 10px; height: 10px; border-radius: 3px; box-shadow: 0 0 0 1.5px #fff, 0 1px 3px rgba(23, 32, 29, 0.35); opacity: 0.75; }
+.region-pin.is-loaded .rp-sq { opacity: 1; }
+.region-pin.is-on .rp-sq { width: 14px; height: 14px; border-radius: 4px; opacity: 1; box-shadow: 0 0 0 2.5px #17201d, 0 0 0 4px #fff; }
+.region-pin .rp-label {
+  white-space: nowrap; font-family: inherit; font-size: 12.5px; font-weight: 700; color: #fff; background: #17201d;
+  padding: 3px 8px; border-radius: 6px; box-shadow: 0 2px 6px rgba(23, 32, 29, 0.25);
+}
+.map-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 8px 0 0; font-size: 13px; color: var(--ink); }
+.map-legend .lg-sq { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #7d8a85; margin-left: 2px; }
+.map-legend .lg-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #e0685c; border: 2px solid #fff; box-shadow: 0 0 0 1px #e0685c; margin-left: 12px; }
+.region-map-note { margin-top: 4px; }
+/* 고른 지역: 네모는 그대로 보이고, 이름표는 네모 위에 */
+.region-pin { position: relative; display: block; }
+.region-pin .rp-sq { display: block; }
+.region-pin.is-on .rp-sq { box-shadow: 0 0 0 2.5px #fff, 0 0 0 4.5px #17201d; }
+.region-pin .rp-label { position: absolute; left: 50%; bottom: calc(100% + 9px); transform: translateX(-50%); }
+.region-pin .rp-label::after { content: ""; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); border: 5px solid transparent; border-top-color: #17201d; }

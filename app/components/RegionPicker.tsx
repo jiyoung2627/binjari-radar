@@ -115,16 +115,20 @@ export default function RegionPicker({
       {regions.some((r) => r.geo) && (
         <div className="region-map-wrap">
           <RegionMap regions={regions} selected={region} tiers={tiers} shops={shops.list} onSelect={setRegion} />
+          <p className="map-legend" aria-hidden>
+            <span className="lg-sq" /> 지역 (누르면 골라요)
+            <span className="lg-dot" /> AI가 추천한 가게 (클수록 자주 추천)
+          </p>
           <p className="region-map-note">
-            {!region && "작은 점을 누르면 그 지역을 골라요. 지역을 고르면 그 지역에서 AI가 추천한 가게들이 지도에 나와요."}
+            {!region && "네모를 누르면 그 지역을 골라요. 지역을 고르면 그 지역에서 AI가 추천한 가게들이 동그라미로 지도에 나와요."}
             {region && shops.status === "loading" && "이 지역에서 AI가 추천한 가게의 위치를 찾는 중이에요…"}
             {region && shops.status === "done" && (
               <>
-                큰 점이 이 지역에서 AI가 추천한 가게예요. 클수록 자주 추천됐고, 누르면 순위와 주소가 나와요. (찾은 가게{" "}
+                동그라미가 이 지역에서 AI가 추천한 가게예요. 클수록 자주 추천됐고, 누르면 순위와 주소가 나와요. (찾은 가게{" "}
                 {shops.list.filter((s) => s.place).length}/{shops.list.length}곳, 가게 위치: 카카오 장소 검색)
               </>
             )}
-            {region && shops.status === "off" && "작은 점을 누르면 그 지역을 골라요. 불러온 지역은 경쟁 상황 색으로 칠해져요."}
+            {region && shops.status === "off" && "네모를 누르면 그 지역을 골라요. 불러온 지역은 경쟁 상황 색으로 칠해져요."}
             {region && shops.status === "error" && "가게 위치를 불러오지 못했어요. 다른 지역을 골랐다가 다시 골라 주세요."}
           </p>
         </div>

@@ -69,7 +69,7 @@ export default function RegionMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // 점 그리기: 고른 지역은 크게, 불러온 지역은 단계 색으로
+  // 지역 표시: 가게(동그라미)와 헷갈리지 않게 작은 네모(좌석 모양)로. 고른 지역은 이름표를 붙인다
   useEffect(() => {
     const g = layer.current;
     if (!g) return;
@@ -80,37 +80,18 @@ export default function RegionMap({
       const t = tiers[r.slug];
       const on = r.slug === selected;
       const color = t ? TIER_COLOR[t] : "#7d8a85";
-      L.circleMarker(r.geo, {
-        radius: on ? 10 : r.level === "sido" ? 6 : 4.5,
-        color: on ? "#17201d" : "#ffffff",
-        weight: on ? 3 : 1.5,
-        fillColor: color,
-        fillOpacity: t || on ? 0.95 : 0.55,
-      })
+      const short = r.name.split(" ").pop() ?? r.name;
+      const icon = L.divIcon({
+        className: on ? "region-pin is-on" : t ? "region-pin is-loaded" : "region-pin",
+        html: `<span class="rp-sq" style="background:${color}"></span>${on ? `<span class="rp-label">${esc(short)}</span>` : ""}`,
+        iconSize: on ? [14, 14] : [10, 10],
+        iconAnchor: on ? [7, 7] : [5, 5],
+      });
+      L.marker(r.geo, { icon, keyboard: false, zIndexOffset: on ? 500 : 0, title: r.name })
         .bindTooltip(r.name, { direction: "top", offset: [0, -6] })
         .on("click", () => pick.current(r.slug))
         .addTo(g);
     }
-  }, [regions, selected, tiers]);
-
-  // 멀리서 볼 때 점이 뭉치지 않게: 확대할수록 점을 조금씩 키운다
-  useEffect(() => {
-    const m = map.current;
-    const g = layer.current;
-    if (!m || !g) return;
-    const fit = () => {
-      const k = Math.min(1.6, Math.max(0.8, (m.getZoom() - 6) / 3 + 0.8));
-      g.eachLayer((l) => {
-        const c = l as L.CircleMarker & { _base?: number };
-        if (c._base === undefined) c._base = c.getRadius();
-        c.setRadius(c._base * k);
-      });
-    };
-    fit();
-    m.on("zoomend", fit);
-    return () => {
-      m.off("zoomend", fit);
-    };
   }, [regions, selected, tiers]);
 
   // 고른 지역에서 AI가 추천한 가게: 클수록 자주 추천, 색은 그 가게가 추천된 정도
