@@ -941,3 +941,17 @@ a.who-made:hover { background: var(--open-soft); }
   .cmp-table thead th.col-top { border-radius: var(--r-sm); }
 }
 .cmp-win { display: table; }
+
+/* 겹침 점검 보완 */
+/* 비교 표의 좌석 10칸: 칸 너비에 맞춰 줄어들게 (태블릿 너비에서 옆 칸을 침범하던 문제) */
+.cmp-table .seats { --s: auto; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; width: 100%; max-width: 200px; }
+.cmp-table .seat { width: auto; height: auto; aspect-ratio: 1; border-radius: 3px; }
+/* 업종 창 맨 위 분류 글자가 길어도 떠 있는 닫기 버튼 밑으로 들어가지 않게 */
+.detail-sheet .crumb { padding-right: 110px; }
+/* 지역 결과의 좌석도 칸에 맞춰 줄어들게 */
+.region-seats .seats { --s: auto; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; width: 100%; max-width: 240px; }
+.region-seats .seat { width: auto; height: auto; aspect-ratio: 1; border-radius: 4px; }
+.region-seats { width: 100%; }
+.not-found { max-width: 560px; margin: 96px auto; padding: 0 20px; text-align: center; display: grid; gap: 14px; justify-items: center; }
+.not-found h1 { margin: 0; font-size: 28px; }
+.not-found p { margin: 0; color: var(--sub); line-height: 1.65; }
