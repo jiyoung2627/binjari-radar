@@ -5,6 +5,8 @@ import Explorer from "./components/Explorer";
 import Seats from "./components/Seats";
 import SeatKey from "./components/SeatKey";
 import HeroBackdrop from "./components/HeroBackdrop";
+import HeroSearch from "./components/HeroSearch";
+import HeroHelp from "./components/HeroHelp";
 
 const TIER_RANGE: Record<Tier, string> = {
   open: "10번 중 0~2번: 1등도 드물게 추천돼요",
@@ -18,12 +20,21 @@ const NEXT_STEP: Record<Tier, string> = {
   locked: "“1등이 추천을 거의 다 가져가네. 더 좁은 분야나 다른 동네를 찾아봐야겠다.”",
 };
 
+/** 받침이 있으면 "을", 없으면 "를" */
+function objectParticle(word: string) {
+  const c = word.charCodeAt(word.length - 1);
+  if (c < 0xac00 || c > 0xd7a3) return "를";
+  return (c - 0xac00) % 28 ? "을" : "를";
+}
+
 export default function Home() {
   const { rows, updatedAt } = getRows();
 
   // 색 읽는 법: 단계마다 실제 업종 하나씩
   const pick = (t: Tier): Row | undefined => {
-    const list = rows.filter((r) => r.tier === t && !r.lowData);
+    // 가게·서비스 업종을 먼저 예로 든다 (없으면 전체에서)
+    const store = rows.filter((r) => r.tier === t && !r.lowData && r.root === "서비스");
+    const list = store.length ? store : rows.filter((r) => r.tier === t && !r.lowData);
     if (t === "open") return list.sort((a, b) => b.index - a.index)[0];
     if (t === "locked") return list.sort((a, b) => a.index - b.index)[0];
     return list.sort((a, b) => Math.abs(a.leaderRate - 0.37) - Math.abs(b.leaderRate - 0.37))[0];
@@ -60,7 +71,9 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="hero-cards">
+        <HeroSearch items={rows.map(({ key, name, parent, tier, leaderRate }) => ({ key, name, parent, tier, leaderRate }))} />
+
+        <HeroHelp>
           {examples.length > 0 && (
             <div className="legend" aria-label="읽는 법">
               <p className="legend-title">이렇게 읽어요</p>
@@ -102,7 +115,9 @@ export default function Home() {
 
               <ol className="story-steps">
                 <li>
-                  <p className="step-head">목록에서 찾아요: &lsquo;{story.r.name}&rsquo;</p>
+                  <p className="step-head">
+                    위 검색창에 &lsquo;{story.topic}&rsquo;{objectParticle(story.topic)} 입력해요
+                  </p>
                   <div className="mini-row" aria-hidden>
                     <span className="mini-name">
                       {story.r.name}
@@ -116,7 +131,7 @@ export default function Home() {
                 </li>
                 <li>
                   <p className="step-head">눌러서 자세히 봐요</p>
-                  <p className="step-body">AI에게 실제로 한 질문, AI가 추천한 브랜드, AI가 참고한 사이트를 확인해요.</p>
+                  <p className="step-body">AI에게 실제로 한 질문, AI가 추천한 브랜드, 우리 동네 결과까지 확인해요.</p>
                 </li>
                 <li>
                   <p className="step-head">다음 할 일을 정해요</p>
@@ -129,7 +144,7 @@ export default function Home() {
               </Link>
             </div>
           )}
-        </div>
+        </HeroHelp>
       </section>
 
       {rows.length === 0 ? (
