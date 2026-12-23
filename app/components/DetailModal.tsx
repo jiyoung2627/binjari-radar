@@ -5,8 +5,11 @@ import CloseIcon from "./CloseIcon";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 
-/** 업종 상세를 띄우는 창. 닫으면 이전 화면(목록)으로 돌아간다 */
-export default function DetailModal({ children }: { children: React.ReactNode }) {
+/**
+ * 업종 상세를 띄우는 창. 닫으면 이전 화면(목록)으로 돌아간다.
+ * standalone: 주소로 바로 들어오거나 새로고침한 경우. 뒤로 갈 목록이 없으니 첫 화면으로 간다.
+ */
+export default function DetailModal({ children, standalone = false }: { children: React.ReactNode; standalone?: boolean }) {
   const router = useRouter();
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -17,7 +20,7 @@ export default function DetailModal({ children }: { children: React.ReactNode })
     return () => document.documentElement.classList.remove("no-scroll");
   }, []);
 
-  const close = () => router.back();
+  const close = () => (standalone ? router.push("/", { scroll: false }) : router.back());
 
   return (
     <dialog

@@ -850,3 +850,6 @@ a.who-made:hover { background: var(--open-soft); }
 @media (max-width: 640px) { .region-map { height: 280px; } }
 /* 지도 배경을 사이트 색에 맞게 옅게 (점은 그대로 또렷하게) */
 .region-map .leaflet-tile-pane { filter: saturate(0.35) contrast(0.92) brightness(1.05); }
+/* 지도 조각 사이 옅은 선 없애기: 조각을 아주 조금 겹쳐 그리고, 색 보정은 조각마다 */
+.region-map .leaflet-tile-pane { filter: none; }
+.region-map img.leaflet-tile { filter: saturate(0.35) contrast(0.92) brightness(1.05); width: 256.5px !important; height: 256.5px !important; }

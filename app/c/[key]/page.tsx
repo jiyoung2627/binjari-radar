@@ -1,6 +1,8 @@
 import { TIER_LABEL, metricsFromMatrix, tierOf, timesText } from "@/lib/opportunity";
 import { getCategories, getCategoryBundle } from "@/lib/genrank";
 import CategoryDetail from "./Detail";
+import Home from "../../page";
+import DetailModal from "../../components/DetailModal";
 
 export const revalidate = 21600; // 상세 데이터는 6시간 캐시
 
@@ -31,7 +33,18 @@ export async function generateMetadata({ params }: Params) {
   }
 }
 
+/**
+ * 업종 주소로 바로 들어오거나 새로고침해도, 목록에서 눌렀을 때와 똑같이 첫 화면 위에 창으로 띄운다.
+ * (창 안의 내용도 처음 HTML에 들어 있어 검색엔진이 읽을 수 있다)
+ */
 export default async function CategoryPage({ params }: Params) {
   const { key } = await params;
-  return <CategoryDetail categoryKey={decodeURIComponent(key)} />;
+  return (
+    <>
+      <Home />
+      <DetailModal standalone>
+        <CategoryDetail categoryKey={decodeURIComponent(key)} inModal />
+      </DetailModal>
+    </>
+  );
 }

@@ -43,7 +43,13 @@ export default function RegionMap({
     if (pts.length) m.fitBounds(L.latLngBounds(pts), { padding: [24, 24], maxZoom: 11 });
     else m.setView([36.4, 127.9], 6);
     map.current = m;
+    // 창이 열리며 크기가 자리 잡은 뒤 한 번 더 맞춘다 (회색 빈칸 방지)
+    const t = window.setTimeout(() => m.invalidateSize(), 300);
+    const ro = new ResizeObserver(() => m.invalidateSize());
+    ro.observe(box.current);
     return () => {
+      window.clearTimeout(t);
+      ro.disconnect();
       m.remove();
       map.current = null;
     };
@@ -62,7 +68,7 @@ export default function RegionMap({
       const on = r.slug === selected;
       const color = t ? TIER_COLOR[t] : "#7d8a85";
       L.circleMarker(r.geo, {
-        radius: on ? 11 : r.level === "sido" ? 7 : 6,
+        radius: on ? 10 : r.level === "sido" ? 6 : 4.5,
         color: on ? "#17201d" : "#ffffff",
         weight: on ? 3 : 1.5,
         fillColor: color,
@@ -72,6 +78,26 @@ export default function RegionMap({
         .on("click", () => pick.current(r.slug))
         .addTo(g);
     }
+  }, [regions, selected, tiers]);
+
+  // 멀리서 볼 때 점이 뭉치지 않게: 확대할수록 점을 조금씩 키운다
+  useEffect(() => {
+    const m = map.current;
+    const g = layer.current;
+    if (!m || !g) return;
+    const fit = () => {
+      const k = Math.min(1.6, Math.max(0.8, (m.getZoom() - 6) / 3 + 0.8));
+      g.eachLayer((l) => {
+        const c = l as L.CircleMarker & { _base?: number };
+        if (c._base === undefined) c._base = c.getRadius();
+        c.setRadius(c._base * k);
+      });
+    };
+    fit();
+    m.on("zoomend", fit);
+    return () => {
+      m.off("zoomend", fit);
+    };
   }, [regions, selected, tiers]);
 
   // 고른 지역으로 다가가기
