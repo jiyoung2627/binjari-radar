@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import type { Row } from "@/lib/data";
 import { TIER_LABEL, seatCaption, timesInTen, timesText } from "@/lib/opportunity";
 import { weekLabel } from "@/lib/week";
+import { bestOn, rankForStartup, type Ranked } from "@/lib/compare";
 import CloseIcon from "./CloseIcon";
 import Seats from "./Seats";
 import CopyLink from "./CopyLink";
@@ -19,18 +20,14 @@ function gapText(r: Row) {
   return `1등이 2등보다 ${gap}번 더 추천돼요`;
 }
 
-/** 고른 업종 중 1등 쏠림이 가장 적은 곳을 한 문장으로 (같은 횟수인 업종은 함께 말한다) */
-function verdict(rows: Row[]) {
-  if (rows.length < 2) return "";
-  const best = Math.min(...rows.map((r) => timesInTen(r.leaderRate)));
-  const ties = rows.filter((r) => timesInTen(r.leaderRate) === best);
-  const times = timesText(ties[0].leaderRate);
-  const names = ties.map((r) => `'${r.name}'`).join(", ");
-  if (ties.length === rows.length)
-    return `고른 업종 모두 경쟁 상황이 엇비슷해요(추천 10번 중 1등 ${times}). 아래에서 2등과의 차이와 AI들의 의견을 같이 보세요.`;
-  if (ties.length > 1)
-    return `${names} 업종이 1등 쏠림이 가장 적어요(추천 10번 중 1등 ${times}). 둘 사이는 2등과의 차이와 AI들의 의견으로 비교해 보세요.`;
-  return `고른 업종 중에서는 ${names}의 1등 쏠림이 가장 적어요(추천 10번 중 1등 ${times}). 새 가게가 AI 추천에 들어갈 자리가 가장 넓어요.`;
+/** 맨 위 한 문장: 어느 업종이 새 가게에 가장 유리한지 */
+function verdict(ranked: Ranked<Row>[]) {
+  const top = ranked.filter((x) => x.rank === 1);
+  if (top.length === ranked.length) return "고른 업종은 세 기준 모두 엇비슷해요. 아래 표에서 데이터 양과 지역 결과까지 함께 보고 정해 보세요.";
+  const names = top.map((x) => `'${x.row.name}'`).join(", ");
+  return top.length > 1
+    ? `새 가게가 AI 추천에 들어가기 가장 좋은 곳은 ${names}예요. 둘은 거의 같은 조건이에요.`
+    : `새 가게가 AI 추천에 들어가기 가장 좋은 곳은 ${names}예요.`;
 }
 
 /** 아래에 붙어 있는 비교함: 담은 업종과 "나란히 비교하기" 버튼 */
@@ -97,9 +94,17 @@ export function CompareDialog({
     document.documentElement.classList.toggle("no-scroll", open);
   }, [open]);
 
-  // 1등 쏠림이 가장 적은 업종(같은 횟수면 모두)을 표에서 살짝 강조
-  const bestTimes = rows.length ? Math.min(...rows.map((r) => timesInTen(r.leaderRate))) : -1;
-  const isBest = (r: Row) => timesInTen(r.leaderRate) === bestTimes && rows.some((x) => timesInTen(x.leaderRate) !== bestTimes);
+  // 추천 순서대로 줄 세우고, 기준마다 가장 유리한 칸에 표시한다
+  const ranked = rows.length >= 2 ? rankForStartup(rows) : [];
+  const cols = ranked.map((x) => x.row);
+  const topKeys = new Set(ranked.filter((x) => x.rank === 1 && ranked.some((y) => y.rank !== 1)).map((x) => x.row.key));
+  const rankOf = new Map(ranked.map((x) => [x.row.key, x.rank]));
+  const tied = (rank: number) => ranked.filter((x) => x.rank === rank).length > 1;
+  const winFewest = bestOn(cols, (r) => timesInTen(r.leaderRate));
+  const winClose = bestOn(cols, (r) => timesInTen(r.leaderRate) - timesInTen(r.secondRate));
+  const winSplit = bestOn(cols, (r) => (r.aiCount ? r.agree / r.aiCount : 1));
+  const cell = (r: Row) => (topKeys.has(r.key) ? "col-top" : undefined);
+  const Win = ({ on }: { on: boolean }) => (on ? <span className="cmp-win">가장 유리</span> : null);
 
   return (
     <dialog
@@ -121,7 +126,25 @@ export function CompareDialog({
             </button>
           </div>
 
-          <p className="cmp-verdict">{verdict(rows)}</p>
+          <p className="cmp-verdict">{verdict(ranked)}</p>
+
+          <ol className="cmp-rank" aria-label="새 가게에 유리한 순서">
+            {ranked.map((x) => (
+              <li key={x.row.key} className={topKeys.has(x.row.key) ? "is-top" : undefined}>
+                <span className="cmp-rank-no">{tied(x.rank) ? `공동 ${x.rank}순위` : `${x.rank}순위`}</span>
+                <span className="cmp-rank-name">{x.row.name}</span>
+                <span className={`cmp-rank-tier idx-${x.row.tier}`}>{TIER_LABEL[x.row.tier]}</span>
+                <ul className="cmp-rank-why">
+                  {x.reasons.slice(0, 2).map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ol>
+          <p className="cmp-how">
+            순서는 ① 1등 쏠림이 적을수록 ② AI마다 꼽는 1등이 갈릴수록 ③ 1등과 2등이 붙어 있을수록 앞에 둬요.
+          </p>
           <CopyLink label="이 비교 링크 복사" />
 
           <div className="cmp-scroll">
@@ -129,8 +152,12 @@ export function CompareDialog({
               <thead>
                 <tr>
                   <td />
-                  {rows.map((r) => (
-                    <th key={r.key} scope="col" className={isBest(r) ? "cmp-best" : undefined}>
+                  {cols.map((r) => (
+                    <th key={r.key} scope="col" className={cell(r)}>
+                      <span className={topKeys.has(r.key) ? "cmp-pill is-top" : "cmp-pill"}>
+                        {tied(rankOf.get(r.key)!) ? "공동 " : ""}
+                        {rankOf.get(r.key)}순위
+                      </span>
                       <span className="cmp-name">{r.name}</span>
                     </th>
                   ))}
@@ -138,9 +165,10 @@ export function CompareDialog({
               </thead>
               <tbody>
                 <tr>
-                  <th scope="row">경쟁 상황과 AI 추천 현황</th>
-                  {rows.map((r) => (
-                    <td key={r.key}>
+                  <th scope="row">경쟁 상황과 AI 추천 현황<small>1등 쏠림이 적을수록 유리</small></th>
+                  {cols.map((r) => (
+                    <td key={r.key} className={cell(r)}>
+                      <Win on={winFewest.has(r.key)} />
                       <b className={`cmp-times idx-${r.tier}`}>{TIER_LABEL[r.tier]}</b>
                       <Seats rate={r.leaderRate} label={seatCaption(r.leaderRate)} />
                       <span className="seat-cap">{seatCaption(r.leaderRate)}</span>
@@ -148,9 +176,10 @@ export function CompareDialog({
                   ))}
                 </tr>
                 <tr>
-                  <th scope="row">1등과 2등의 차이</th>
-                  {rows.map((r) => (
-                    <td key={r.key}>
+                  <th scope="row">1등과 2등의 차이<small>붙어 있을수록 유리</small></th>
+                  {cols.map((r) => (
+                    <td key={r.key} className={cell(r)}>
+                      <Win on={winClose.has(r.key)} />
                       {gapText(r)}
                       <span className="cmp-sub">
                         1등 {timesText(r.leaderRate)}, 2등 {timesText(r.secondRate)}
@@ -159,32 +188,35 @@ export function CompareDialog({
                   ))}
                 </tr>
                 <tr>
-                  <th scope="row">같은 1등을 가장 많이 추천한 AI</th>
-                  {rows.map((r) => (
-                    <td key={r.key}>
+                  <th scope="row">같은 1등을 가장 많이 추천한 AI<small>적을수록(의견이 갈릴수록) 유리</small></th>
+                  {cols.map((r) => (
+                    <td key={r.key} className={cell(r)}>
+                      <Win on={winSplit.has(r.key)} />
                       {r.aiCount}곳 중 <b>{r.agree}곳</b>
                       <span className="cmp-sub">{r.agree * 2 <= r.aiCount ? "AI마다 1등이 달라요" : "AI 대부분이 같은 1등을 꼽아요"}</span>
                     </td>
                   ))}
                 </tr>
                 <tr>
-                  <th scope="row">GenRank.com이 살펴본 브랜드</th>
-                  {rows.map((r) => (
-                    <td key={r.key}>{r.brands}개</td>
+                  <th scope="row">GenRank.com이 살펴본 브랜드<small>참고</small></th>
+                  {cols.map((r) => (
+                    <td key={r.key} className={cell(r)}>
+                      {r.brands}개
+                    </td>
                   ))}
                 </tr>
                 <tr>
-                  <th scope="row">AI에게 물은 질문</th>
-                  {rows.map((r) => (
-                    <td key={r.key}>
+                  <th scope="row">AI에게 물은 질문<small>많을수록 믿을 만해요</small></th>
+                  {cols.map((r) => (
+                    <td key={r.key} className={cell(r)}>
                       {r.questions}개{r.lowData && <span className="tag tag-low">데이터 적음</span>}
                     </td>
                   ))}
                 </tr>
                 <tr className="cmp-links">
                   <td />
-                  {rows.map((r) => (
-                    <td key={r.key}>
+                  {cols.map((r) => (
+                    <td key={r.key} className={cell(r)}>
                       <Link href={`/c/${encodeURIComponent(r.key)}`} scroll={false} onClick={onClose} className="cmp-more">
                         자세히 보기
                       </Link>
