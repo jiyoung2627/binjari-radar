@@ -895,3 +895,10 @@ a.who-made:hover { background: var(--open-soft); }
 .region-pin.is-on .rp-sq { box-shadow: 0 0 0 2.5px #fff, 0 0 0 4.5px #17201d; }
 .region-pin .rp-label { position: absolute; left: 50%; bottom: calc(100% + 9px); transform: translateX(-50%); }
 .region-pin .rp-label::after { content: ""; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); border: 5px solid transparent; border-top-color: #17201d; }
+/* 지역 = 지도 핀 */
+.region-pin { position: relative; display: block; }
+.region-pin .rp-svg { display: block; overflow: visible; filter: drop-shadow(0 1px 2px rgba(23, 32, 29, 0.35)); opacity: 0.8; transition: transform 140ms ease; transform-origin: 50% 100%; }
+.region-pin:hover .rp-svg { transform: scale(1.15); }
+.region-pin.is-loaded .rp-svg, .region-pin.is-on .rp-svg { opacity: 1; }
+.region-pin .rp-label { bottom: calc(100% + 4px); }
+.map-legend .lg-pin { vertical-align: -2px; margin-left: 2px; }

@@ -69,7 +69,7 @@ export default function RegionMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // 지역 표시: 가게(동그라미)와 헷갈리지 않게 작은 네모(좌석 모양)로. 고른 지역은 이름표를 붙인다
+  // 지역 표시: 가게(동그라미)와 헷갈리지 않게 지도 핀 모양으로. 고른 지역은 크게, 이름표를 붙인다
   useEffect(() => {
     const g = layer.current;
     if (!g) return;
@@ -81,14 +81,22 @@ export default function RegionMap({
       const on = r.slug === selected;
       const color = t ? TIER_COLOR[t] : "#7d8a85";
       const short = r.name.split(" ").pop() ?? r.name;
+      // 지도 핀 모양: 뾰족한 끝이 지역 위치를 가리킨다
+      const w = on ? 26 : 16;
+      const h = Math.round(w * 1.33);
       const icon = L.divIcon({
         className: on ? "region-pin is-on" : t ? "region-pin is-loaded" : "region-pin",
-        html: `<span class="rp-sq" style="background:${color}"></span>${on ? `<span class="rp-label">${esc(short)}</span>` : ""}`,
-        iconSize: on ? [14, 14] : [10, 10],
-        iconAnchor: on ? [7, 7] : [5, 5],
+        html:
+          `<svg class="rp-svg" width="${w}" height="${h}" viewBox="0 0 24 32" aria-hidden="true">` +
+          `<path d="M12 31s10-10.4 10-18.5A10 10 0 0 0 2 12.5C2 20.6 12 31 12 31Z" fill="${color}" stroke="${on ? "#17201d" : "#ffffff"}" stroke-width="${on ? 2 : 1.6}"/>` +
+          `<circle cx="12" cy="12.5" r="${on ? 4 : 3.6}" fill="#ffffff"/></svg>` +
+          (on ? `<span class="rp-label">${esc(short)}</span>` : ""),
+        iconSize: [w, h],
+        iconAnchor: [w / 2, h],
+        tooltipAnchor: [0, -h],
       });
       L.marker(r.geo, { icon, keyboard: false, zIndexOffset: on ? 500 : 0, title: r.name })
-        .bindTooltip(r.name, { direction: "top", offset: [0, -6] })
+        .bindTooltip(r.name, { direction: "top" })
         .on("click", () => pick.current(r.slug))
         .addTo(g);
     }
