@@ -54,6 +54,48 @@ export async function getCategories(): Promise<CategoryRaw[]> {
   return data.categories;
 }
 
+/* ---------- 지역 (지역 목록은 하루 1번, 지역 결과는 지역마다 하루 1번) ---------- */
+
+type RegionRaw = {
+  id: string;
+  slug: string;
+  level: string;
+  parent_id: string | null;
+  name_ko: string;
+  leaves?: { key: string; published: boolean; weeks_measured: number }[];
+};
+
+export type RegionOption = { slug: string; name: string; sido: string; level: "sido" | "sigungu" | string };
+
+/** 이 업종의 지역 질문이 공개된 지역 목록. 시·도 이름순, 시·도 다음에 그 안의 시·군·구 */
+export async function getRegionsFor(leaf: string): Promise<RegionOption[]> {
+  if (isSampleMode()) return sample.regionsFor(leaf);
+  const { regions } = await get<{ regions: RegionRaw[] }>("/regions", {}, 86400);
+  const byId = new Map(regions.map((r) => [r.id, r]));
+  const out: RegionOption[] = [];
+  for (const r of regions) {
+    if (!(r.leaves ?? []).some((l) => l.key === leaf && l.published)) continue;
+    const parent = r.parent_id ? byId.get(r.parent_id) : undefined;
+    const sido = r.level === "sido" ? r.name_ko : (parent?.name_ko ?? "");
+    out.push({ slug: r.slug, name: r.level === "sido" ? r.name_ko : `${sido} ${r.name_ko}`.trim(), sido, level: r.level });
+  }
+  return out.sort((a, b) => a.sido.localeCompare(b.sido, "ko") || (a.level === "sido" ? -1 : b.level === "sido" ? 1 : a.name.localeCompare(b.name, "ko")));
+}
+
+export type RegionalResult = {
+  question: { text: string; slug: string };
+  week_start: string;
+  models: { model_id: string; name: string; weight: number }[];
+  cells_4w?: { from_week: string; to_week: string; cells: { entity_id: string; model_id: string; trials: number; mentions: number }[] };
+  entities: { id: string; name: string }[];
+};
+
+/** 지역 질문 하나의 최근 4주 결과 (하루 캐시) */
+export async function getRegionalResult(leaf: string, region: string): Promise<RegionalResult> {
+  if (isSampleMode()) return sample.regionalResult(leaf, region);
+  return get<RegionalResult>(`/questions/${encodeURIComponent(`${leaf}--${region}`)}/results`, {}, 86400);
+}
+
 /* ---------- 카테고리 상세 (요청 3번, 각각 캐시) ---------- */
 
 export type CategoryDetail = {

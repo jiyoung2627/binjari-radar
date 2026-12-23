@@ -28,6 +28,8 @@ export type Row = {
   lowData: boolean;
   /** GenRank.com 측정 주(예: 2026-12-13). 모르면 null */
   week: string | null;
+  /** 지역별로 볼 수 있는 지역 수 */
+  regions: number;
 };
 
 type Stored = {
@@ -43,6 +45,7 @@ type Stored = {
   secondRate: number;
   agree: number;
   week?: string;
+  regions?: number;
   computedAt: string;
 };
 
@@ -62,6 +65,7 @@ const toRow = (key: string, s: Stored): Row => ({
   tier: tierOf(s.leaderRate),
   lowData: isLowData(s),
   week: s.week ?? null,
+  regions: s.regions ?? 0,
 });
 
 /** 목록 전체의 측정 주: 저장된 업종 중 가장 최근 주 */
@@ -87,6 +91,7 @@ export function getRows(): { rows: Row[]; updatedAt: string | null } {
             regionalQuestions: 0,
             brands: c.brands,
             week: "2026-12-13",
+            regions: 4,
             computedAt: "",
           }),
         );

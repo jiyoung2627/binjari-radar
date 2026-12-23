@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { GenRankError, friendlyError, getCategoryBundle } from "@/lib/genrank";
+import { GenRankError, friendlyError, getCategoryBundle, getRegionsFor } from "@/lib/genrank";
+import RegionPicker from "../../components/RegionPicker";
 import { TIER_LABEL, consensusOf, isLowData, metricsFromMatrix, tierOf, timesInTen, timesText, MIN_TRIALS, type Tier } from "@/lib/opportunity";
 import Seats from "../../components/Seats";
 import { weekLabel } from "@/lib/week";
@@ -80,6 +81,8 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
   }
 
   const { detail, rankings, matrix, questions, citations } = data;
+  // 지역 질문이 있는 업종이면 "우리 동네에서는?"을 보여준다 (지역 목록은 하루 1번만 불러옴)
+  const regions = await getRegionsFor(key).catch(() => []);
   const m = metricsFromMatrix(matrix.surfaces, matrix.rows);
   const consensus = consensusOf(matrix.surfaces, matrix.rows);
   const parent = detail.ancestors[detail.ancestors.length - 1];
@@ -187,6 +190,19 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
               </div>
             )}
           </div>
+        </section>
+      )}
+
+      {m && regions.length > 0 && (
+        <section className="block">
+          <h2>
+            우리 동네에서는 어떨까?<span className="who-made">이 서비스 계산</span>
+          </h2>
+          <p className="desc">
+            GenRank.com은 이 업종을 지역마다 따로 물어봐요. 창업할 지역을 고르면, 그 지역에서 가장 많이 추천된 곳이 10번 중
+            몇 번 나왔는지 전국과 나란히 보여줘요. 가게 수가 아니라 AI 추천이 얼마나 몰리는지예요.
+          </p>
+          <RegionPicker leaf={key} regions={regions} nationalRate={m.leaderRate} />
         </section>
       )}
 
@@ -329,7 +345,11 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
         <h2>이렇게 읽어 주세요</h2>
         <ul>
           <li>AI가 자주 언급하지 않는다고 실제 시장에 강자가 없다는 뜻은 아니에요. AI 추천 기준으로 본 빈자리예요.</li>
-          <li>전국 단위 질문 기준이에요. 동네마다 AI 추천은 다를 수 있어요.</li>
+          <li>
+            {regions.length > 0
+              ? "'우리 동네에서는 어떨까?'를 뺀 나머지는 전국 단위 질문 기준이에요."
+              : "전국 단위 질문 기준이에요. 동네마다 AI 추천은 다를 수 있어요."}
+          </li>
           <li>이 페이지는 특정 브랜드를 추천하거나 평가하지 않아요. 순위는 표시된 에디션 날짜 기준이에요.</li>
         </ul>
       </section>

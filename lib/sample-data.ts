@@ -3,7 +3,7 @@
  * API 키가 없을 때 화면을 미리 보기 위한 용도이며, 실제 GenRank.com 데이터가 아닙니다.
  * 브랜드·AI 이름도 일부러 실제와 다르게 지었습니다.
  */
-import type { CategoryRaw, Citations, Matrix, Questions, Rankings } from "./genrank";
+import type { CategoryRaw, Citations, Matrix, Questions, Rankings, RegionalResult } from "./genrank";
 import { GenRankError } from "./errors";
 
 // 항상 같은 결과가 나오는 간단한 난수 (seed 기반)
@@ -126,5 +126,34 @@ export function bundle(key: string) {
     detail: { category: { key, name_ko: b.raw.name_ko, parent_key: parent.key }, ancestors: [{ key: parent.key, name_ko: parent.name_ko }] },
     rankings,
     matrix,
+  };
+}
+
+/* ---------- 샘플 지역 (가짜) ---------- */
+const SAMPLE_REGIONS = [
+  { slug: "sample-seoul", name: "샘플시", sido: "샘플시", level: "sido" },
+  { slug: "sample-seoul-a", name: "샘플시 가구", sido: "샘플시", level: "sigungu" },
+  { slug: "sample-seoul-b", name: "샘플시 나구", sido: "샘플시", level: "sigungu" },
+  { slug: "sample-do", name: "샘플도", sido: "샘플도", level: "sido" },
+];
+
+export function regionsFor(leaf: string) {
+  return built[leaf] ? SAMPLE_REGIONS : [];
+}
+
+export function regionalResult(leaf: string, region: string): RegionalResult {
+  if (!built[leaf] || !SAMPLE_REGIONS.some((r) => r.slug === region)) throw new GenRankError(404, "NOT_FOUND", "not found");
+  const r = rng(leaf.length * 31 + region.length * 7);
+  const shops = Array.from({ length: 8 }, (_, i) => ({ id: `${region}-s${i}`, name: `샘플 가게 ${String.fromCharCode(65 + i)}` }));
+  const models = SURFACES.map((s) => ({ model_id: s.model_id, name: s.name, weight: s.weight }));
+  const cells = shops.flatMap((e, i) =>
+    models.map((m) => ({ entity_id: e.id, model_id: m.model_id, trials: 4, mentions: Math.max(0, Math.round(4 * r() * (1 - i * 0.12))) })),
+  );
+  return {
+    question: { text: "샘플 지역 질문", slug: `${leaf}--${region}` },
+    week_start: "2026-12-13",
+    models,
+    cells_4w: { from_week: "2026-11-22", to_week: "2026-12-13", cells },
+    entities: shops,
   };
 }

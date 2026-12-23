@@ -207,6 +207,7 @@ export default function Explorer({ rows, updatedAt, week }: { rows: Row[]; updat
                 <span className={`tag tag-${r.tier}`}>{TIER_LABEL[r.tier]}</span>
                 {r.lowData && <span className="tag tag-low">데이터 적음</span>}
                 {isOld(r) && <span className="tag tag-low">지난 데이터</span>}
+                {r.regions > 0 && <span className="tag tag-region">지역별 보기</span>}
                 <span className="pr">{r.parent}</span>
               </span>
               <span className="c-seats">

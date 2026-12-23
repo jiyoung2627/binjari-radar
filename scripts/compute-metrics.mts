@@ -36,6 +36,8 @@ type Entry = {
   agree: number;
   /** GenRank.com 측정 주(에디션 week_start). 화면에 "몇 주 데이터인지" 적는 데 쓴다 */
   week?: string;
+  /** 지역 질문이 공개된 지역 수 (0이면 지역별로 볼 수 없음) */
+  regions?: number;
   computedAt: string;
 };
 type File = { version: 1; language: "ko"; updatedAt: string; categories: Record<string, Entry> };
@@ -136,6 +138,13 @@ async function main() {
   }
   console.log(`측정 주: ${week || "확인 못 함"}`);
 
+  // 업종마다 지역 질문이 있는 지역 수 (요청 1번): 목록에 "지역별" 표시를 하는 데 쓴다
+  const regionCount = new Map<string, number>();
+  const regionList = await get<{ regions: { leaves?: { key: string; published: boolean }[] }[] }>("/regions").catch(() => null);
+  for (const r of regionList?.regions ?? [])
+    for (const l of r.leaves ?? []) if (l.published) regionCount.set(l.key, (regionCount.get(l.key) ?? 0) + 1);
+  if (regionList) for (const [k, e] of Object.entries(file.categories)) e.regions = regionCount.get(k) ?? 0;
+
   // 다시 계산할 업종: 아직 없거나, 측정 주가 지금과 다르거나(새 주 데이터가 나왔으면 다시), 주를 모르면 오래된 것
   const staleBefore = Date.now() - STALE_DAYS * 86_400_000;
   const needs = (k: string) => {
@@ -172,6 +181,7 @@ async function main() {
           secondRate: r(metrics.secondRate),
           agree: metrics.agree,
           ...(week ? { week } : {}),
+          ...(regionList ? { regions: regionCount.get(t.key) ?? 0 } : {}),
           computedAt: new Date().toISOString(),
         };
       }
