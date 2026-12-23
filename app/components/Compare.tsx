@@ -188,6 +188,14 @@ export function CompareDialog({
                       <Link href={`/c/${encodeURIComponent(r.key)}`} scroll={false} onClick={onClose} className="cmp-more">
                         자세히 보기
                       </Link>
+                      <a
+                        className="cmp-gr"
+                        href={`https://www.genrank.com/ko-kr/c/${encodeURIComponent(r.key)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        GenRank.com 원본
+                      </a>
                     </td>
                   ))}
                 </tr>

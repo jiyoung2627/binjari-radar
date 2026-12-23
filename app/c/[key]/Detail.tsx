@@ -93,6 +93,19 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
   const rows = [...matrix.rows].sort((a, b) => a.rank - b.rank);
   // 데이터 이용 조건: 온라인에서는 가능한 한 해당 GenRank.com 페이지로 링크한다
   const genrankUrl = `https://www.genrank.com/ko-kr/c/${encodeURIComponent(detail.category.key)}`;
+  // 브랜드 이름 → GenRank.com 브랜드 페이지 (순위 응답의 slug를 쓰고, 없으면 이름으로)
+  const slugOf = new Map<string, string>();
+  for (const r of rankings.rankings) {
+    slugOf.set(r.id, r.slug);
+    slugOf.set(r.name, r.slug);
+  }
+  const brandUrl = (idOrName: string, name?: string) =>
+    `https://www.genrank.com/ko-kr/e/${encodeURIComponent(slugOf.get(idOrName) ?? slugOf.get(name ?? "") ?? name ?? idOrName)}`;
+  const Brand = ({ id, name }: { id?: string; name: string }) => (
+    <a className="gr-link" href={brandUrl(id ?? name, name)} target="_blank" rel="noopener noreferrer" title="GenRank.com 브랜드 페이지">
+      {name}
+    </a>
+  );
 
   // AI별: 1위 브랜드 언급률 + 그 AI가 가장 많이 언급한 브랜드
   const leader = rows[0];
@@ -120,8 +133,12 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
             <p className="read">판단할 데이터가 아직 없어요.</p>
           )}
           <p className="d-meta">
-            출처: GenRank.com{rankings.week_start ? `, ${weekLabel(rankings.week_start)} 데이터` : ""}. AI 답변은 그 주까지 최근 4주를
-            모은 거예요.
+            출처:{" "}
+            <a href={genrankUrl} target="_blank" rel="noopener noreferrer">
+              GenRank.com
+            </a>
+            {rankings.week_start ? `, ${weekLabel(rankings.week_start)} 데이터` : ""}. AI 답변은 그 주까지 최근 4주를 모은 거예요.
+            브랜드 이름과 질문을 누르면 GenRank.com 원본 페이지가 열려요.
           </p>
           <CopyLink label="이 업종 링크 복사" />
         </div>
@@ -154,7 +171,7 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
       {questions && questions.questions.length > 0 && (
         <section className="block">
           <h2>
-            AI에게 이런 질문을 했어요<span className="who-made">GenRank.com 데이터</span>
+            AI에게 이런 질문을 했어요<a className="who-made who-link" href={genrankUrl} target="_blank" rel="noopener noreferrer">GenRank.com 원본 보기</a>
           </h2>
           <p className="desc">
             GenRank.com은 이런 질문을 AI {m?.aiCount ?? 6}곳에 4주 동안 되풀이해서 물어요. &lsquo;AI 추천 현황&rsquo;은 이
@@ -162,7 +179,11 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
           </p>
           <ul className="questions">
             {questions.questions.slice(0, 3).map((q) => (
-              <li key={q.id}>&ldquo;{q.text}&rdquo;</li>
+              <li key={q.id}>
+                <a className="gr-link" href={`https://www.genrank.com/ko-kr/q/${encodeURIComponent(q.slug)}`} target="_blank" rel="noopener noreferrer" title="GenRank.com에서 이 질문의 AI 답변 보기">
+                  &ldquo;{q.text}&rdquo;
+                </a>
+              </li>
             ))}
           </ul>
           {(questions.total ?? 0) > 3 && <p className="fine">외 {(questions.total ?? 0) - 3}개 질문</p>}
@@ -181,13 +202,13 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
           </p>
           <div className="compare">
             <div className="row">
-              <span className="lbl">1등 <b>{rows[0]?.name}</b></span>
+              <span className="lbl">1등 <b>{rows[0] && <Brand id={rows[0].id} name={rows[0].name} />}</b></span>
               <Seats rate={m.leaderRate} />
               <span className="val">{timesText(m.leaderRate)} <small>({pct(m.leaderRate)})</small></span>
             </div>
             {rows[1] && (
               <div className="row second">
-                <span className="lbl">2등 <b>{rows[1].name}</b></span>
+                <span className="lbl">2등 <b><Brand id={rows[1].id} name={rows[1].name} /></b></span>
                 <Seats rate={m.secondRate} />
                 <span className="val">{timesText(m.secondRate)} <small>({pct(m.secondRate)})</small></span>
               </div>
@@ -227,7 +248,15 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
                   <span className="same">1등 브랜드를 가장 많이 추천</span>
                 ) : (
                   <>
-                    가장 많이 언급: <b>{p.topBrands.join(", ")}</b> ({pct(p.topRate)})
+                    가장 많이 언급:{" "}
+                    <b>
+                      {p.topBrands.map((b, i) => (
+                        <span key={b}>
+                          {i > 0 && ", "}
+                          <Brand name={b} />
+                        </span>
+                      ))}
+                    </b> ({pct(p.topRate)})
                   </>
                 )}
               </span>
@@ -239,7 +268,7 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
       {citations && citations.domains.length > 0 && (
         <section className="block">
           <h2>
-            AI가 참고한 사이트<span className="who-made">GenRank.com 데이터</span>
+            AI가 참고한 사이트<a className="who-made who-link" href={genrankUrl} target="_blank" rel="noopener noreferrer">GenRank.com 원본 보기</a>
           </h2>
           <p className="desc">
             이 업종 질문에 답할 때 AI들이 출처로 가장 많이 단 사이트예요. 손님이 AI에게 물었을 때 이런 곳의 정보가 답변에
@@ -259,7 +288,7 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
 
       <section className="block">
         <h2>
-          브랜드별 AI 언급률<span className="who-made">GenRank.com 데이터</span>
+          브랜드별 AI 언급률<a className="who-made who-link" href={genrankUrl} target="_blank" rel="noopener noreferrer">GenRank.com 원본 보기</a>
         </h2>
         <p className="desc">
           칸 색은 좌석과 같아요. 초록은 드물게, 노랑은 꽤 자주, 빨강은 절반 이상 언급했다는 뜻이에요. 언급률은 언급 횟수를 질문 횟수로 나눈 값이에요(최근 4주).
@@ -283,7 +312,7 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
               {rows.map((r) => (
                 <tr key={r.id}>
                   <td>{r.rank}</td>
-                  <td>{r.name}</td>
+                  <td><Brand id={r.id} name={r.name} /></td>
                   {surfaces.map((s) => {
                     const c = r.cells.find((x) => x.model_id === s.model_id);
                     const rate = c && c.trials > 0 ? c.mentions / c.trials : 0;
@@ -302,7 +331,7 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
 
       <section className="block">
         <h2>
-          GenRank.com 순위 상위 10<span className="who-made">GenRank.com 데이터</span>
+          GenRank.com 순위 상위 10<a className="who-made who-link" href={genrankUrl} target="_blank" rel="noopener noreferrer">GenRank.com 원본 보기</a>
         </h2>
         <p className="desc">
           {rankings.week_start} 에디션 기준이에요(방법론 {rankings.methodology_version}). 전체 {rankings.total}개
@@ -324,7 +353,7 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
                 return (
                   <tr key={r.id}>
                     <td>{r.rank}</td>
-                    <td>{r.name}</td>
+                    <td><Brand id={r.id} name={r.name} /></td>
                     <td className="num">
                       {d == null ? (
                         <span className="same-rank">새로 들어옴</span>
