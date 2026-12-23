@@ -770,3 +770,20 @@ main { animation: fade-in 260ms ease-out both; }
 #list > .kinds { margin-top: 64px; }
 #list > .kinds + .overview { margin-top: 22px; }
 @media (max-width: 640px) { #list > .kinds { margin-top: 36px; } #list > .kinds + .overview { margin-top: 18px; } }
+
+/* ---------- 새로 열었을 때(새로고침)의 짧은 등장 모션 ---------- */
+/* 로고 좌석 세 칸이 차례로 톡 */
+@keyframes logo-pop { 0% { transform: scale(0.3); opacity: 0; } 70% { transform: scale(1.12); opacity: 1; } 100% { transform: none; } }
+.logo-seat { transform-box: fill-box; transform-origin: center; animation: logo-pop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.logo-seat:nth-child(2) { animation-delay: 90ms; }
+.logo-seat:nth-child(3) { animation-delay: 180ms; }
+/* 제목 두 줄 → 설명 → 검색창 순서로 살짝 떠오름 */
+@keyframes load-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.hero-band h1 > span, .hero-lead p, .hs { animation: load-in 480ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.hero-band h1 > span:nth-child(2) { animation-delay: 80ms; }
+.hero-lead p:nth-child(1) { animation-delay: 160ms; }
+.hero-lead p:nth-child(2) { animation-delay: 210ms; }
+.hero-lead p:nth-child(3) { animation-delay: 260ms; }
+.hs { animation-delay: 320ms; }
+.hero-cards > *:nth-child(1) { animation-delay: 400ms; }
+.hero-cards > *:nth-child(2) { animation-delay: 480ms; }
