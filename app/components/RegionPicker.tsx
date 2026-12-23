@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { RegionOption } from "@/lib/genrank";
-import { TIER_LABEL, tierOf, timesText } from "@/lib/opportunity";
+import { TIER_LABEL, seatCaption, tierOf } from "@/lib/opportunity";
 import { compareToNational, type RegionalMetrics } from "@/lib/regional";
 import { weekLabel } from "@/lib/week";
 import Seats from "./Seats";
@@ -88,16 +88,19 @@ export default function RegionPicker({
             <div className="region-rows">
               <div className="region-row">
                 <span className="region-lbl">전국</span>
-                <Seats rate={nationalRate} label={`전국: 10번 중 1등 추천 ${timesText(nationalRate)}`} />
-                <b className={`region-val idx-${tierOf(nationalRate)}`}>{timesText(nationalRate)}</b>
+                <span className="region-seats">
+                  <Seats rate={nationalRate} label={`전국: ${seatCaption(nationalRate)}`} />
+                  <span className="seat-cap">{seatCaption(nationalRate)}</span>
+                </span>
+                <b className={`region-val idx-${tierOf(nationalRate)}`}>{TIER_LABEL[tierOf(nationalRate)]}</b>
               </div>
               <div className="region-row">
-                <span className="region-lbl">
-                  {d.region}
-                  <span className={`tag tag-${m.tier}`}>{TIER_LABEL[m.tier]}</span>
+                <span className="region-lbl">{d.region}</span>
+                <span className="region-seats">
+                  <Seats rate={m.leaderRate} label={`${d.region}: ${seatCaption(m.leaderRate)}`} />
+                  <span className="seat-cap">{seatCaption(m.leaderRate)}</span>
                 </span>
-                <Seats rate={m.leaderRate} label={`${d.region}: 10번 중 1등 추천 ${timesText(m.leaderRate)}`} />
-                <b className={`region-val idx-${m.tier}`}>{timesText(m.leaderRate)}</b>
+                <b className={`region-val idx-${m.tier}`}>{TIER_LABEL[m.tier]}</b>
               </div>
             </div>
             <p className="region-who">

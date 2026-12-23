@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { Row } from "@/lib/data";
-import { TIER_LABEL, timesText, type Tier } from "@/lib/opportunity";
+import { TIER_LABEL, seatCaption, type Tier } from "@/lib/opportunity";
 import Seats from "./Seats";
 import MethodButton from "./MethodButton";
 import SeatKey from "./SeatKey";
@@ -234,8 +234,8 @@ export default function Explorer({ rows, updatedAt, week }: { rows: Row[]; updat
 
       <div className="list-intro">
         <p>
-          손님이 AI에게 이 업종을 추천해 달라고 <b>10번</b> 물었을 때, <b>1등 브랜드가 몇 번 추천되는지</b>예요. 적을수록
-          다른 가게에 기회가 많아요. 고민 중인 업종이 여럿이면 오른쪽 <b>비교</b>를 눌러 2~3개를 나란히 볼 수 있어요.
+          <b>AI 추천 현황</b>은 AI가 이 업종을 10번 추천할 때 1등 브랜드가 나온 만큼 칸이 찬 그림이에요. 칸이 적게 찰수록
+          다른 가게에 기회가 많아서 <b>경쟁 상황</b>이 &lsquo;빈자리 많음&rsquo;에 가까워요. 고민 중인 업종이 여럿이면 오른쪽 <b>비교</b>를 눌러 2~3개를 나란히 볼 수 있어요.
         </p>
         <SeatKey />
       </div>
@@ -247,8 +247,8 @@ export default function Explorer({ rows, updatedAt, week }: { rows: Row[]; updat
       >
         <li className="ledger-head" aria-hidden>
           <span>업종</span>
-          <span>AI에게 10번 물었을 때</span>
-          <span className="r">1등 브랜드 추천</span>
+          <span>AI 추천 현황</span>
+          <span className="r">경쟁 상황</span>
         </li>
         {shown.map((r) => {
           const on = picked.includes(r.key);
@@ -258,18 +258,16 @@ export default function Explorer({ rows, updatedAt, week }: { rows: Row[]; updat
             <Link href={`/c/${encodeURIComponent(r.key)}`} scroll={false}>
               <span className="c-nm">
                 <span className="nm">{r.name}</span>
-                <span className={`tag tag-${r.tier}`}>{TIER_LABEL[r.tier]}</span>
                 {r.lowData && <span className="tag tag-low">데이터 적음</span>}
                 {isOld(r) && <span className="tag tag-low">지난 데이터</span>}
                 {r.regions > 0 && <span className="tag tag-region">지역별 보기</span>}
                 <span className="pr">{r.parent}</span>
               </span>
               <span className="c-seats">
-                <Seats rate={r.leaderRate} label={`10번 중 1등 브랜드 추천 ${timesText(r.leaderRate)}`} />
+                <Seats rate={r.leaderRate} label={seatCaption(r.leaderRate)} />
+                <span className="seat-cap">{seatCaption(r.leaderRate)}</span>
               </span>
-              <span className={`c-idx r times idx-${r.tier}`}>
-                <small>10번 중</small> {timesText(r.leaderRate)}
-              </span>
+              <span className={`c-idx r verdict idx-${r.tier}`}>{TIER_LABEL[r.tier]}</span>
             </Link>
             <button
               type="button"

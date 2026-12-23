@@ -1,5 +1,5 @@
 /**
- * 좌석 10칸: AI에게 10번 물었을 때 1위 브랜드가 "차지한" 자리.
+ * 좌석 10칸: AI가 10번 추천할 때 1등 브랜드가 "차지한" 자리.
  * 채워진 칸 = 1위 브랜드가 나온 횟수, 빈칸 = 빈자리.
  * 미세먼지 지수처럼 앞자리(적게 차지)는 파랑, 가운데는 노랑, 뒷자리(많이 차지)는 빨강으로 칠한다.
  */
@@ -27,7 +27,7 @@ export default function Seats({ rate, size = "md", label }: { rate: number; size
   const filled = timesInTen(rate);
   const colors = colorsFor(rate, filled);
   return (
-    <span className={`seats seats-${size}`} role="img" aria-label={label ?? `AI 답변 10번 중 1위 브랜드 약 ${filled}번`}>
+    <span className={`seats seats-${size}`} role="img" aria-label={label ?? `AI 추천 10번 중 1등 브랜드 약 ${filled}번`}>
       {SEAT_COLORS.map((_, i) => (
         <span
           key={i}

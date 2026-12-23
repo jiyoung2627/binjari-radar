@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import type { Row } from "@/lib/data";
-import { TIER_LABEL, timesInTen, timesText } from "@/lib/opportunity";
+import { TIER_LABEL, seatCaption, timesInTen, timesText } from "@/lib/opportunity";
 import { weekLabel } from "@/lib/week";
 import CloseIcon from "./CloseIcon";
 import Seats from "./Seats";
@@ -27,10 +27,10 @@ function verdict(rows: Row[]) {
   const times = timesText(ties[0].leaderRate);
   const names = ties.map((r) => `'${r.name}'`).join(", ");
   if (ties.length === rows.length)
-    return `고른 업종 모두 1등 브랜드 추천이 10번 중 ${times}으로 엇비슷해요. 아래에서 2등과의 차이와 AI들의 의견을 같이 보세요.`;
+    return `고른 업종 모두 경쟁 상황이 엇비슷해요(추천 10번 중 1등 ${times}). 아래에서 2등과의 차이와 AI들의 의견을 같이 보세요.`;
   if (ties.length > 1)
-    return `${names} 업종이 1등 쏠림이 가장 적어요(10번 중 ${times}). 둘 사이는 2등과의 차이와 AI들의 의견으로 비교해 보세요.`;
-  return `고른 업종 중에서는 ${names}의 1등 쏠림이 가장 적어요. 10번 중 ${times}이라, 새 가게가 AI 추천에 들어갈 자리가 가장 넓어요.`;
+    return `${names} 업종이 1등 쏠림이 가장 적어요(추천 10번 중 1등 ${times}). 둘 사이는 2등과의 차이와 AI들의 의견으로 비교해 보세요.`;
+  return `고른 업종 중에서는 ${names}의 1등 쏠림이 가장 적어요(추천 10번 중 1등 ${times}). 새 가게가 AI 추천에 들어갈 자리가 가장 넓어요.`;
 }
 
 /** 아래에 붙어 있는 비교함: 담은 업종과 "나란히 비교하기" 버튼 */
@@ -132,18 +132,18 @@ export function CompareDialog({
                   {rows.map((r) => (
                     <th key={r.key} scope="col" className={isBest(r) ? "cmp-best" : undefined}>
                       <span className="cmp-name">{r.name}</span>
-                      <span className={`tag tag-${r.tier}`}>{TIER_LABEL[r.tier]}</span>
                     </th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <th scope="row">AI에게 10번 물었을 때 1등 브랜드 추천</th>
+                  <th scope="row">경쟁 상황과 AI 추천 현황</th>
                   {rows.map((r) => (
                     <td key={r.key}>
-                      <b className={`cmp-times idx-${r.tier}`}>{timesText(r.leaderRate)}</b>
-                      <Seats rate={r.leaderRate} label={`10번 중 1등 브랜드 추천 ${timesText(r.leaderRate)}`} />
+                      <b className={`cmp-times idx-${r.tier}`}>{TIER_LABEL[r.tier]}</b>
+                      <Seats rate={r.leaderRate} label={seatCaption(r.leaderRate)} />
+                      <span className="seat-cap">{seatCaption(r.leaderRate)}</span>
                     </td>
                   ))}
                 </tr>

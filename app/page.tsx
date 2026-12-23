@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getRows, latestWeek, type Row } from "@/lib/data";
-import { TIER_LABEL, timesText, type Tier } from "@/lib/opportunity";
+import { TIER_LABEL, seatCaption, type Tier } from "@/lib/opportunity";
 import Explorer from "./components/Explorer";
 import Seats from "./components/Seats";
 import SeatKey from "./components/SeatKey";
@@ -9,9 +9,9 @@ import HeroSearch from "./components/HeroSearch";
 import HeroHelp from "./components/HeroHelp";
 
 const TIER_RANGE: Record<Tier, string> = {
-  open: "10번 중 0~2번: 1등도 드물게 추천돼요",
-  contested: "10번 중 3~4번: 여러 브랜드가 엇비슷해요",
-  locked: "10번 중 5번 이상: 1등이 자주 추천돼요",
+  open: "추천 10번 중 1등 0~2번: 1등도 드물게 추천돼요",
+  contested: "추천 10번 중 1등 3~4번: 여러 브랜드가 엇비슷해요",
+  locked: "추천 10번 중 1등 5번 이상: 1등이 자주 추천돼요",
 };
 
 const NEXT_STEP: Record<Tier, string> = {
@@ -79,10 +79,10 @@ export default function Home() {
               <p className="legend-title">이렇게 읽어요</p>
 
               <p className="legend-h">칸 10개의 뜻</p>
-              <p className="legend-sub">손님이 AI에게 10번 추천을 물었을 때, 1등 브랜드가 추천된 만큼 칸이 차요.</p>
+              <p className="legend-sub">AI가 이 업종을 10번 추천할 때, 1등 브랜드가 나온 만큼 칸이 차요. 이게 AI 추천 현황이에요.</p>
               <SeatKey />
 
-              <p className="legend-h">세 가지 단계</p>
+              <p className="legend-h">경쟁 상황 세 가지</p>
               <ul>
                 {examples.map(({ t, r }) => (
                   <li key={t}>
@@ -97,7 +97,7 @@ export default function Home() {
                         <Link href={`/c/${encodeURIComponent(r!.key)}`} className="legend-name" scroll={false}>
                           {r!.name}
                         </Link>{" "}
-                        10번 중 {timesText(r!.leaderRate)}
+                        ({seatCaption(r!.leaderRate)})
                       </span>
                     </div>
                   </li>
@@ -119,14 +119,9 @@ export default function Home() {
                     위 검색창에 &lsquo;{story.topic}&rsquo;{objectParticle(story.topic)} 입력해요
                   </p>
                   <div className="mini-row" aria-hidden>
-                    <span className="mini-name">
-                      {story.r.name}
-                      <span className={`tag tag-${story.r.tier}`}>{TIER_LABEL[story.r.tier]}</span>
-                    </span>
+                    <span className="mini-name">{story.r.name}</span>
                     <Seats rate={story.r.leaderRate} size="sm" />
-                    <span className={`mini-times idx-${story.r.tier}`}>
-                      <small>10번 중</small> {timesText(story.r.leaderRate)}
-                    </span>
+                    <span className={`mini-times idx-${story.r.tier}`}>{TIER_LABEL[story.r.tier]}</span>
                   </div>
                 </li>
                 <li>

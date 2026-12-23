@@ -3,20 +3,21 @@ import { notFound } from "next/navigation";
 import { GenRankError, friendlyError, getCategoryBundle, getRegionsFor } from "@/lib/genrank";
 import RegionPicker from "../../components/RegionPicker";
 import CopyLink from "../../components/CopyLink";
-import { TIER_LABEL, consensusOf, isLowData, metricsFromMatrix, tierOf, timesInTen, timesText, MIN_TRIALS, type Tier } from "@/lib/opportunity";
+import { TIER_LABEL, seatCaption, consensusOf, isLowData, metricsFromMatrix, tierOf, timesInTen, timesText, MIN_TRIALS, type Tier } from "@/lib/opportunity";
 import Seats from "../../components/Seats";
 import { weekLabel } from "@/lib/week";
+import { josa } from "@/lib/josa";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
-/** 손님 입장의 한 문장: 1등 브랜드가 10번 중 몇 번 추천되는지 */
+/** 손님 입장의 한 문장: AI가 10번 추천할 때 1등 브랜드가 몇 번 나오는지 */
 function readable(rate: number, category: string, leader?: string) {
   const n = timesInTen(rate);
   const who = leader ? `1등 브랜드 ‘${leader}’` : "1등 브랜드";
-  const ask = `AI에게 ‘${category}’ 추천을 10번 물으면`;
-  if (n <= 0) return `${ask} ${who} 추천은 1번도 안 될 만큼 드물어요. 다른 브랜드에 기회가 많아요.`;
-  if (n >= 10) return `${ask} 매번 ${who} 추천이 나와요.`;
-  return `${ask} ${who} 추천은 ${n}번이에요. 나머지 ${10 - n}번은 다른 브랜드에 기회가 있어요.`;
+  const ask = `AI가 ${josa(`‘${category}’`, "을/를")} 10번 추천하면`;
+  if (n <= 0) return `${ask} ${josa(who, "은/는")} 1번도 안 나올 만큼 드물어요. 다른 브랜드에 기회가 많아요.`;
+  if (n >= 10) return `${ask} 매번 ${josa(who, "이/가")} 나와요.`;
+  return `${ask} 그중 ${n}번은 ${josa(who, "이에요/예요")}. 나머지 ${10 - n}번은 다른 브랜드에 기회가 있어요.`;
 }
 
 /** 단계별로 예비 창업자가 해 볼 수 있는 것 (단정하지 않는 표현) */
@@ -111,7 +112,6 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
         <div className="d-main">
           <h1>
             {detail.category.name_ko}
-            {tier && <span className={`tag tag-${tier}`}>{TIER_LABEL[tier]}</span>}
             {m && isLowData(m) && <span className="tag tag-low">데이터 적음</span>}
           </h1>
           {m ? (
@@ -127,9 +127,10 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
         </div>
         {m && (
           <div className={`score score-${tier}`}>
-            <span className="score-label">AI에게 10번 물었을 때 1등 브랜드 추천</span>
-            <b className={tier ? `idx-${tier}` : ""}>{timesText(m.leaderRate)}</b>
-            <Seats rate={m.leaderRate} />
+            <span className="score-label">경쟁 상황</span>
+            <b className={tier ? `idx-${tier}` : ""}>{tier ? TIER_LABEL[tier] : ""}</b>
+            <Seats rate={m.leaderRate} label={seatCaption(m.leaderRate)} />
+            <span className="seat-cap">AI 추천 현황: {seatCaption(m.leaderRate)}</span>
           </div>
         )}
       </header>
@@ -156,7 +157,7 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
             AI에게 이런 질문을 했어요<span className="who-made">GenRank.com 데이터</span>
           </h2>
           <p className="desc">
-            GenRank.com은 이런 질문을 AI {m?.aiCount ?? 6}곳에 4주 동안 되풀이해서 물어요. &ldquo;10번 중 몇 번&rdquo;은 이
+            GenRank.com은 이런 질문을 AI {m?.aiCount ?? 6}곳에 4주 동안 되풀이해서 물어요. &lsquo;AI 추천 현황&rsquo;은 이
             답변들을 모아서 센 거예요.
           </p>
           <ul className="questions">
@@ -201,8 +202,8 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
             우리 동네에서는 어떨까?<span className="who-made">이 서비스 계산</span>
           </h2>
           <p className="desc">
-            GenRank.com은 이 업종을 지역마다 따로 물어봐요. 창업할 지역을 고르면, 그 지역에서 가장 많이 추천된 곳이 10번 중
-            몇 번 나왔는지 전국과 나란히 보여줘요. 가게 수가 아니라 AI 추천이 얼마나 몰리는지예요.
+            GenRank.com은 이 업종을 지역마다 따로 물어봐요. 창업할 지역을 고르면, 그 지역의 경쟁 상황을 전국과 나란히
+            보여줘요. 가게 수가 아니라 AI 추천이 얼마나 몰리는지예요.
           </p>
           <RegionPicker leaf={key} regions={regions} nationalRate={m.leaderRate} />
         </section>

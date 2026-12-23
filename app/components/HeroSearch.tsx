@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useMemo, useState } from "react";
-import { TIER_LABEL, timesText, type Tier } from "@/lib/opportunity";
+import { TIER_LABEL, seatCaption, type Tier } from "@/lib/opportunity";
 import { searchRows } from "@/lib/search";
 
 export type SearchItem = { key: string; name: string; parent: string; tier: Tier; leaderRate: number };
@@ -96,8 +96,10 @@ export default function HeroSearch({ items }: { items: SearchItem[] }) {
                       {r.name}
                       <small>{r.parent}</small>
                     </span>
-                    <span className={`tag tag-${r.tier}`}>{TIER_LABEL[r.tier]}</span>
-                    <span className={`hs-times idx-${r.tier}`}>10번 중 {timesText(r.leaderRate)}</span>
+                    <span className={`hs-times idx-${r.tier}`}>
+                      {TIER_LABEL[r.tier]}
+                      <small>{seatCaption(r.leaderRate)}</small>
+                    </span>
                   </Link>
                 </li>
               ))}

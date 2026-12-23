@@ -73,7 +73,7 @@ export function regionalMetrics(
 export function compareToNational(regionName: string, regional: number, national: number): string {
   const r = Math.round(regional * 10);
   const n = Math.round(national * 10);
-  if (r === n) return `${regionName}도 전국과 비슷하게 1등 쏠림이 있어요.`;
+  if (r === n) return `${regionName}도 전국과 경쟁 상황이 비슷해요.`;
   if (r > n) return `${regionName}에서는 전국보다 AI 추천이 한 가게에 더 몰려 있어요.`;
   return `${regionName}에서는 전국보다 AI 추천이 덜 몰려 있어서, 새 가게가 들어갈 틈이 더 있어 보여요.`;
 }
