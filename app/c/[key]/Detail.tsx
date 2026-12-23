@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { GenRankError, friendlyError, getCategoryBundle } from "@/lib/genrank";
 import { TIER_LABEL, consensusOf, isLowData, metricsFromMatrix, tierOf, timesInTen, timesText, MIN_TRIALS, type Tier } from "@/lib/opportunity";
 import Seats from "../../components/Seats";
+import { weekLabel } from "@/lib/week";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
@@ -114,6 +115,10 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
           ) : (
             <p className="read">판단할 데이터가 아직 없어요.</p>
           )}
+          <p className="d-meta">
+            출처: GenRank.com{rankings.week_start ? `, ${weekLabel(rankings.week_start)} 데이터` : ""}. AI 답변은 그 주까지 최근 4주를
+            모은 거예요.
+          </p>
         </div>
         {m && (
           <div className={`score score-${tier}`}>

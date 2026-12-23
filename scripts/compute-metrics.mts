@@ -15,7 +15,7 @@ const BASE = process.env.GENRANK_BASE ?? "https://www.genrank.com/api/v2"; // �
 const OUT = new URL("../data/metrics.json", import.meta.url);
 const KEY = process.env.GENRANK_API_KEY;
 const MAX_CALLS = Number(process.env.MAX_CALLS ?? 900); // 한 번 실행에 쓸 최대 요청 수
-const STALE_DAYS = 6; // 이보다 오래된 계산만 다시 한다 (GenRank는 주 단위로 갱신)
+const STALE_DAYS = 6; // 측정 주를 알 수 없을 때만 쓰는 기준: 이보다 오래된 계산을 다시 한다
 
 if (!KEY) {
   console.error("GENRANK_API_KEY가 없어요. GitHub 저장소 Settings → Secrets에 등록해 주세요.");
@@ -34,6 +34,8 @@ type Entry = {
   leaderRate: number;
   secondRate: number;
   agree: number;
+  /** GenRank.com 측정 주(에디션 week_start). 화면에 "몇 주 데이터인지" 적는 데 쓴다 */
+  week?: string;
   computedAt: string;
 };
 type File = { version: 1; language: "ko"; updatedAt: string; categories: Record<string, Entry> };
@@ -125,11 +127,26 @@ async function main() {
     if (e) Object.assign(e, { name: t.name, parent: t.parent, root: t.root, questions: t.questions, regionalQuestions: t.regionalQuestions, brands: t.brands });
   }
 
-  // 계산이 없거나 오래된 것부터
+  // 지금 GenRank.com의 측정 주: 에디션은 모든 업종이 함께 바뀌므로 한 업종의 순위 응답으로 확인한다 (요청 1번)
+  let week = "";
+  if (targets[0]) {
+    const r = await get<{ week_start?: string }>(`/categories/${encodeURIComponent(targets[0].key)}/rankings`, { limit: 1 });
+    week = r?.week_start ?? "";
+  }
+  console.log(`측정 주: ${week || "확인 못 함"}`);
+
+  // 다시 계산할 업종: 아직 없거나, 측정 주가 지금과 다르거나(새 주 데이터가 나왔으면 다시), 주를 모르면 오래된 것
   const staleBefore = Date.now() - STALE_DAYS * 86_400_000;
-  const queue = targets
-    .filter((t) => !file.categories[t.key] || Date.parse(file.categories[t.key].computedAt) < staleBefore)
-    .sort((a, b) => (Date.parse(file.categories[a.key]?.computedAt ?? "0") || 0) - (Date.parse(file.categories[b.key]?.computedAt ?? "0") || 0));
+  const needs = (k: string) => {
+    const e = file.categories[k];
+    if (!e) return true;
+    if (week) return e.week !== week;
+    return Date.parse(e.computedAt) < staleBefore;
+  };
+  // 순서: 아직 없는 업종 → 측정 주를 모르는 업종 → 예전 주 업종, 같은 묶음에서는 오래된 계산부터
+  const rank = (k: string) => (!file.categories[k] ? 0 : !file.categories[k].week ? 1 : 2);
+  const at = (k: string) => Date.parse(file.categories[k]?.computedAt ?? "0") || 0;
+  const queue = targets.filter((t) => needs(t.key)).sort((a, b) => rank(a.key) - rank(b.key) || at(a.key) - at(b.key));
 
   console.log(`대상 업종 ${targets.length}개, 이번에 계산할 업종 ${queue.length}개`);
   let done = 0;
@@ -153,6 +170,7 @@ async function main() {
           leaderRate: r(metrics.leaderRate),
           secondRate: r(metrics.secondRate),
           agree: metrics.agree,
+          ...(week ? { week } : {}),
           computedAt: new Date().toISOString(),
         };
       }
