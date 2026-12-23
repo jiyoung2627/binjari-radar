@@ -29,6 +29,7 @@ describe("regionalMetrics", () => {
     expect(m.aiCount).toBe(2);
     expect(m.tier).toBe("locked");
     expect(m.lowData).toBe(true); // AI 2곳뿐
+    expect(m.top.map((t) => t.name)).toEqual(["가게1", "가게2"]);
   });
 
   it("결과가 없으면 null", () => {

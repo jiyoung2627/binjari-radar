@@ -59,6 +59,8 @@ GitHub Actions (매일, 일요일 제외)
 | `GET /regions` | 업종마다 지역 질문이 있는 지역 |
 | `GET /questions/{업종}--{지역}/results` | 지역 질문의 AI별 추천 횟수 (최근 4주) |
 
+함께 쓰는 외부 API: 카카오 로컬 `GET /v2/local/search/keyword.json` (가게 위치만, 실시간)
+
 - 모든 호출은 **서버에서만** 합니다 (`lib/genrank.ts`는 `server-only`). API 키는 브라우저에 전달되지 않습니다.
 - 자동 계산은 분당·일일 한도를 지키며(429 응답 시 대기, 일일 한도 소진 시 중단 후 다음 날 이어서) 실행됩니다.
 - 데이터는 API로만 가져오며 사이트 화면을 긁어오지 않습니다. 색인 전체를 다시 제공하지 않습니다.
@@ -82,6 +84,7 @@ npm test                     # 계산 로직 테스트
 - 데이터: GenRank.com API (출처: GenRank.com)
 - 프레임워크: Next.js 16, React 19 (MIT)
 - 지도: Leaflet (BSD-2-Clause), 지도 배경 © OpenStreetMap 기여자 (ODbL). 지역 중심 좌표는 직접 적은 대략값(`lib/region-geo.ts`)
+- 가게 위치: 카카오 로컬 API(키워드로 장소 검색). 지역을 고를 때 그 지역에서 AI가 추천한 가게(GenRank.com 지역 결과 상위 10곳) 이름으로 실시간 검색하며, 카카오 이용 정책에 따라 결과를 저장하거나 캐시하지 않습니다(`app/api/places`). REST API 키는 서버 환경변수 `KAKAO_REST_API_KEY`에만 둡니다. 키가 없으면 지역 점만 보여 줍니다.
 - 글꼴: Pretendard, IBM Plex Sans KR (SIL Open Font License)
 - **AI 도구**: 기획 정리, 코드 작성, 화면 디자인에 Claude(Anthropic)를 사용했습니다. 아이디어 선택, 계산 기준 결정, 검토와 배포는 제작자가 했습니다.
 

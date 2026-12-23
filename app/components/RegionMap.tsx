@@ -4,7 +4,16 @@ import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { RegionOption } from "@/lib/genrank";
-import type { Tier } from "@/lib/opportunity";
+import { tierOf, timesInTen, type Tier } from "@/lib/opportunity";
+
+export type Shop = {
+  rank: number;
+  name: string;
+  rate: number;
+  place: { name: string; address: string; lat: number; lng: number; url: string } | null;
+};
+
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 const TIER_COLOR: Record<Tier, string> = { open: "#3fb893", contested: "#e7b93a", locked: "#e0685c" };
 
@@ -16,13 +25,16 @@ export default function RegionMap({
   regions,
   selected,
   tiers,
+  shops = [],
   onSelect,
 }: {
   regions: RegionOption[];
   selected: string;
   tiers: Record<string, Tier>;
+  shops?: Shop[];
   onSelect: (slug: string) => void;
 }) {
+  const shopLayer = useRef<L.LayerGroup | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const layer = useRef<L.LayerGroup | null>(null);
@@ -39,6 +51,7 @@ export default function RegionMap({
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자',
     }).addTo(m);
     layer.current = L.layerGroup().addTo(m);
+    shopLayer.current = L.layerGroup().addTo(m);
     const pts = regions.filter((r) => r.geo).map((r) => r.geo as [number, number]);
     if (pts.length) m.fitBounds(L.latLngBounds(pts), { padding: [24, 24], maxZoom: 11 });
     else m.setView([36.4, 127.9], 6);
@@ -99,6 +112,41 @@ export default function RegionMap({
       m.off("zoomend", fit);
     };
   }, [regions, selected, tiers]);
+
+  // 고른 지역에서 AI가 추천한 가게: 클수록 자주 추천, 색은 그 가게가 추천된 정도
+  useEffect(() => {
+    const m = map.current;
+    const g = shopLayer.current;
+    if (!m || !g) return;
+    g.clearLayers();
+    const found = shops.filter((s) => s.place);
+    for (const s of [...found].reverse()) {
+      const p = s.place!;
+      const n = timesInTen(s.rate);
+      const color = { open: "#3fb893", contested: "#e7b93a", locked: "#e0685c" }[tierOf(s.rate)];
+      L.circleMarker([p.lat, p.lng], {
+        radius: 7 + Math.min(1, s.rate) * 16,
+        color: "#ffffff",
+        weight: 2,
+        fillColor: color,
+        fillOpacity: 0.85,
+        className: "shop-dot",
+      })
+        .bindTooltip(`${s.rank}위 ${esc(s.name)}`, { direction: "top", offset: [0, -6] })
+        .bindPopup(
+          `<div class="shop-pop"><b>${s.rank}위 ${esc(s.name)}</b>` +
+            `<span>AI 추천 10번 중 ${n === 0 ? "1번 미만" : `${n}번`}</span>` +
+            `<span class="addr">${esc(p.address)}</span>` +
+            `<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">카카오맵에서 보기</a></div>`,
+        )
+        .addTo(g);
+    }
+    if (found.length) {
+      const b = L.latLngBounds(found.map((s) => [s.place!.lat, s.place!.lng] as [number, number]));
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      m.flyToBounds(b, { padding: [40, 40], maxZoom: 15, animate: !reduce, duration: 0.7 });
+    }
+  }, [shops]);
 
   // 고른 지역으로 다가가기
   useEffect(() => {

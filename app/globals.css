@@ -867,3 +867,11 @@ a.who-made:hover { background: var(--open-soft); }
 .jump-link:focus-visible { outline: 2px solid var(--open-ink); outline-offset: 2px; }
 .block-region { scroll-margin-top: 64px; }
 .region-map.leaflet-container { background: #f4faf7; }
+/* 지도 위 가게 점과 설명 창 */
+.region-map .shop-dot { cursor: pointer; }
+.shop-pop { display: grid; gap: 3px; font-family: inherit; font-size: 13.5px; line-height: 1.45; min-width: 170px; }
+.shop-pop b { font-size: 14.5px; }
+.shop-pop .addr { color: var(--sub); font-size: 12.5px; }
+.shop-pop a { color: var(--open-ink); font-weight: 600; margin-top: 2px; }
+.region-map .leaflet-popup-content-wrapper { border-radius: 10px; }
+.region-map path:focus, .region-map path:focus-visible { outline: none; }

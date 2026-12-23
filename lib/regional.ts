@@ -22,6 +22,8 @@ export type RegionalMetrics = {
   shops: number;
   tier: Tier;
   lowData: boolean;
+  /** 이 지역에서 자주 추천된 가게 상위 10곳 (1위부터) */
+  top: { name: string; rate: number }[];
 };
 
 /** 지역 질문은 AI 한 곳에 4주 동안 몇 번만 묻는다. 이보다 적으면 "데이터 적음" */
@@ -66,6 +68,7 @@ export function regionalMetrics(
     shops: ranked.length,
     tier: tierOf(leaderRate),
     lowData: minTrials < REGIONAL_MIN_TRIALS || ids.length < 3,
+    top: ranked.slice(0, 10).map(([id, rate]) => ({ name: names.get(id) ?? "이름 없는 가게", rate })),
   };
 }
 

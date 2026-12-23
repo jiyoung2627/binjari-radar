@@ -8,6 +8,7 @@ import { compareToNational, type RegionalMetrics } from "@/lib/regional";
 import { weekLabel } from "@/lib/week";
 import Seats from "./Seats";
 import type { Tier } from "@/lib/opportunity";
+import type { Shop } from "./RegionMap";
 
 // 지도는 브라우저에서만 그린다 (서버에서는 자리만 잡아 둔다)
 const RegionMap = dynamic(() => import("./RegionMap"), {
@@ -45,6 +46,8 @@ export default function RegionPicker({
   const asked = useRef(0);
   // 불러온 지역의 경쟁 상황: 지도에 색으로 칠한다
   const [tiers, setTiers] = useState<Record<string, Tier>>({});
+  // 이 지역에서 AI가 추천한 가게의 위치 (카카오 장소 검색, 실시간으로만 쓰고 저장하지 않음)
+  const [shops, setShops] = useState<{ status: "idle" | "loading" | "done" | "off" | "error"; list: Shop[] }>({ status: "idle", list: [] });
 
   // 시·도별로 묶어서 고르기 쉽게
   const groups = useMemo(() => {
@@ -52,6 +55,23 @@ export default function RegionPicker({
     for (const r of regions) g.set(r.sido, [...(g.get(r.sido) ?? []), r]);
     return [...g];
   }, [regions]);
+
+  useEffect(() => {
+    if (!region) return;
+    let live = true;
+    setShops({ status: "loading", list: [] });
+    fetch(`/api/places?leaf=${encodeURIComponent(leaf)}&region=${encodeURIComponent(region)}`, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((b: { enabled?: boolean; places?: Shop[] }) => {
+        if (!live) return;
+        if (b.enabled === false) setShops({ status: "off", list: [] });
+        else setShops({ status: b.places ? "done" : "error", list: b.places ?? [] });
+      })
+      .catch(() => live && setShops({ status: "error", list: [] }));
+    return () => {
+      live = false;
+    };
+  }, [leaf, region]);
 
   useEffect(() => {
     if (!region) return;
@@ -94,9 +114,18 @@ export default function RegionPicker({
 
       {regions.some((r) => r.geo) && (
         <div className="region-map-wrap">
-          <RegionMap regions={regions} selected={region} tiers={tiers} onSelect={setRegion} />
+          <RegionMap regions={regions} selected={region} tiers={tiers} shops={shops.list} onSelect={setRegion} />
           <p className="region-map-note">
-            점을 누르면 그 지역을 골라요. 불러온 지역은 경쟁 상황 색(초록, 노랑, 빨강)으로 칠해져요.
+            {!region && "작은 점을 누르면 그 지역을 골라요. 지역을 고르면 그 지역에서 AI가 추천한 가게들이 지도에 나와요."}
+            {region && shops.status === "loading" && "이 지역에서 AI가 추천한 가게의 위치를 찾는 중이에요…"}
+            {region && shops.status === "done" && (
+              <>
+                큰 점이 이 지역에서 AI가 추천한 가게예요. 클수록 자주 추천됐고, 누르면 순위와 주소가 나와요. (찾은 가게{" "}
+                {shops.list.filter((s) => s.place).length}/{shops.list.length}곳, 가게 위치: 카카오 장소 검색)
+              </>
+            )}
+            {region && shops.status === "off" && "작은 점을 누르면 그 지역을 골라요. 불러온 지역은 경쟁 상황 색으로 칠해져요."}
+            {region && shops.status === "error" && "가게 위치를 불러오지 못했어요. 다른 지역을 골랐다가 다시 골라 주세요."}
           </p>
         </div>
       )}
