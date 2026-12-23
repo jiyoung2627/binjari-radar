@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { GenRankError, friendlyError, getCategoryBundle, getRegionsFor } from "@/lib/genrank";
 import RegionPicker from "../../components/RegionPicker";
 import CopyLink from "../../components/CopyLink";
+import JumpButton from "../../components/JumpButton";
 import { TIER_LABEL, seatCaption, consensusOf, isLowData, metricsFromMatrix, tierOf, timesInTen, timesText, MIN_TRIALS, type Tier } from "@/lib/opportunity";
 import Seats from "../../components/Seats";
 import { weekLabel } from "@/lib/week";
@@ -140,7 +141,18 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
             {rankings.week_start ? `, ${weekLabel(rankings.week_start)} 데이터` : ""}. AI 답변은 그 주까지 최근 4주를 모은 거예요.
             브랜드 이름과 질문을 누르면 GenRank.com 원본 페이지가 열려요.
           </p>
-          <CopyLink label="이 업종 링크 복사" />
+          <div className="d-actions">
+            {m && regions.length > 0 && (
+              <JumpButton to="region">
+                <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden focusable="false">
+                  <path d="M8 14.5s4.5-4.3 4.5-8a4.5 4.5 0 0 0-9 0c0 3.7 4.5 8 4.5 8Z" fill="none" stroke="currentColor" strokeWidth="1.7" />
+                  <circle cx="8" cy="6.5" r="1.6" fill="currentColor" />
+                </svg>
+                우리 동네 지도로 보기
+              </JumpButton>
+            )}
+            <CopyLink label="이 업종 링크 복사" />
+          </div>
         </div>
         {m && (
           <div className={`score score-${tier}`}>
@@ -151,6 +163,20 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
           </div>
         )}
       </header>
+
+      {m && regions.length > 0 && (
+        <section className="block block-region" id="region">
+          <h2>
+            우리 동네에서는 어떨까?<span className="who-made">이 서비스 계산</span>
+          </h2>
+          <p className="desc">
+            GenRank.com은 이 업종을 지역마다 따로 물어봐요. 창업할 지역을 고르면, 그 지역의 경쟁 상황을 전국과 나란히
+            보여줘요. 가게 수가 아니라 AI 추천이 얼마나 몰리는지예요.
+          </p>
+          <RegionPicker leaf={key} regions={regions} nationalRate={m.leaderRate} />
+        </section>
+      )}
+
 
       {tier && (
         <section className={`guide guide-${tier}`}>
@@ -214,19 +240,6 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
               </div>
             )}
           </div>
-        </section>
-      )}
-
-      {m && regions.length > 0 && (
-        <section className="block">
-          <h2>
-            우리 동네에서는 어떨까?<span className="who-made">이 서비스 계산</span>
-          </h2>
-          <p className="desc">
-            GenRank.com은 이 업종을 지역마다 따로 물어봐요. 창업할 지역을 고르면, 그 지역의 경쟁 상황을 전국과 나란히
-            보여줘요. 가게 수가 아니라 AI 추천이 얼마나 몰리는지예요.
-          </p>
-          <RegionPicker leaf={key} regions={regions} nationalRate={m.leaderRate} />
         </section>
       )}
 

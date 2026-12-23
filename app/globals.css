@@ -853,3 +853,17 @@ a.who-made:hover { background: var(--open-soft); }
 .region-map { background: #f4faf7; }
 /* 확대·이동 뒤 조각 경계에 남는 머리카락 같은 선까지 가리기 */
 .region-map img.leaflet-tile { outline: 1px solid transparent; width: 256.5px !important; height: 256.5px !important; }
+/* 지역 지도: 업종 창을 열면 바로 보이게 머리 아래에 두고, 위 구분선과 붙인다 */
+.block-region { padding-top: 26px; }
+.d-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.d-actions .copy-link { margin-top: 0; }
+.jump-link {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 7px 14px;
+  font: inherit; font-size: 14px; font-weight: 600; color: #fff; background: var(--open-ink);
+  border: 0; border-radius: 999px; cursor: pointer; transition: background-color 160ms ease, transform 120ms ease;
+}
+.jump-link:hover { background: #0a5c46; }
+.jump-link:active { transform: scale(0.96); }
+.jump-link:focus-visible { outline: 2px solid var(--open-ink); outline-offset: 2px; }
+.block-region { scroll-margin-top: 64px; }
+.region-map.leaflet-container { background: #f4faf7; }
