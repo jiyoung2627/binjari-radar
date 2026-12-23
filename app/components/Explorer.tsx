@@ -10,8 +10,18 @@ import SeatKey from "./SeatKey";
 import CountUp from "./CountUp";
 import { weekLabel } from "@/lib/week";
 import { CompareDialog, CompareTray, MAX_COMPARE } from "./Compare";
+import { searchRows } from "@/lib/search";
 
 type Sort = "open" | "locked" | "data";
+type Kind = "store" | "product" | "all";
+
+/** 가게·서비스 창업 업종인지(서비스 분야), 제품 브랜드인지 */
+const isStore = (r: Row) => r.root === "서비스";
+const KINDS: { k: Kind; label: string }[] = [
+  { k: "store", label: "가게·서비스 창업" },
+  { k: "product", label: "제품 브랜드" },
+  { k: "all", label: "전체" },
+];
 
 /** 분포 막대: 단계별 업종 수 비율만큼 초록→노랑→빨강, 경계는 부드럽게 섞는다 */
 function gradStyle(c: Record<Tier, number>, total: number): React.CSSProperties {
@@ -39,6 +49,27 @@ export default function Explorer({ rows, updatedAt, week }: { rows: Row[]; updat
   const [tier, setTier] = useState<Tier | "all">("all");
   const [sort, setSort] = useState<Sort>("open");
   const [hideLow, setHideLow] = useState(false);
+  // 처음에는 가게·서비스 창업 업종부터 (그런 업종이 없으면 전체)
+  const [kind, setKind] = useState<Kind>(() => (rows.some(isStore) ? "store" : "all"));
+
+  // 종류(가게·서비스 / 제품)에 맞는 업종만. 단계 수, 분포 막대, 분야 목록이 모두 이걸 따른다
+  const kindRows = useMemo(
+    () => rows.filter((r) => kind === "all" || (kind === "store" ? isStore(r) : !isStore(r))),
+    [rows, kind],
+  );
+  const kindCount = useMemo(() => ({ store: rows.filter(isStore).length, product: rows.filter((r) => !isStore(r)).length, all: rows.length }), [rows]);
+
+  // 첫 화면 검색창의 "목록에서 모두 보기": 검색어를 받아 전체 종류에서 찾는다
+  useEffect(() => {
+    const on = (e: Event) => {
+      setQ((e as CustomEvent<string>).detail);
+      setKind("all");
+      setTier("all");
+      setRoot("");
+    };
+    window.addEventListener("binjari:search", on);
+    return () => window.removeEventListener("binjari:search", on);
+  }, []);
 
   // 비교: 담은 업종 키(순서 유지), 비교 창 열림
   const [picked, setPicked] = useState<string[]>([]);
@@ -71,23 +102,22 @@ export default function Explorer({ rows, updatedAt, week }: { rows: Row[]; updat
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
   }, [picked, ready]);
 
-  const roots = useMemo(() => [...new Set(rows.map((r) => r.root))].sort((a, b) => a.localeCompare(b, "ko")), [rows]);
+  // 분야: 지금 종류 안의 중간 분류(미용, 의료, 교육 …)
+  const roots = useMemo(() => [...new Set(kindRows.map((r) => r.parent))].sort((a, b) => a.localeCompare(b, "ko")), [kindRows]);
 
   const counts = useMemo(() => {
     const c = { open: 0, contested: 0, locked: 0 };
-    rows.forEach((r) => c[r.tier]++);
+    kindRows.forEach((r) => c[r.tier]++);
     return c;
-  }, [rows]);
+  }, [kindRows]);
 
   const shown = useMemo(() => {
-    const query = q.trim().toLowerCase();
-    const list = rows.filter(
-      (r) =>
-        (!root || r.root === root) &&
-        (tier === "all" || r.tier === tier) &&
-        (!hideLow || !r.lowData) &&
-        (!query || r.name.toLowerCase().includes(query) || r.parent.toLowerCase().includes(query)),
+    const base = kindRows.filter(
+      (r) => (!root || r.parent === root) && (tier === "all" || r.tier === tier) && (!hideLow || !r.lowData),
     );
+    // 검색어가 있으면 잘 맞는 순서로 (흔히 쓰는 말도 찾음)
+    if (q.trim()) return searchRows(base, q);
+    const list = [...base];
     list.sort((a, b) =>
       sort === "open"
         ? b.index - a.index || b.questions - a.questions
@@ -96,29 +126,47 @@ export default function Explorer({ rows, updatedAt, week }: { rows: Row[]; updat
           : b.questions + b.regionalQuestions - (a.questions + a.regionalQuestions),
     );
     return list;
-  }, [rows, q, root, tier, sort, hideLow]);
+  }, [kindRows, q, root, tier, sort, hideLow]);
 
   // 처음 열 때는 가만히, 사용자가 거르기를 바꿨을 때만 목록에 움직임을 준다
   const [filtered, setFiltered] = useState(false);
   useEffect(() => {
-    setFiltered((f) => f || tier !== "all" || root !== "" || sort !== "open" || hideLow);
-  }, [tier, root, sort, hideLow]);
+    setFiltered((f) => f || tier !== "all" || root !== "" || sort !== "open" || hideLow || kind !== "store");
+  }, [tier, root, sort, hideLow, kind]);
 
   const tabs: { t: Tier | "all"; n: number; label: string }[] = [
-    { t: "all", n: rows.length, label: "전체" },
+    { t: "all", n: kindRows.length, label: "전체" },
     { t: "open", n: counts.open, label: TIER_LABEL.open },
     { t: "contested", n: counts.contested, label: TIER_LABEL.contested },
     { t: "locked", n: counts.locked, label: TIER_LABEL.locked },
   ];
 
   return (
-    <section aria-label="업종 목록">
+    <section aria-label="업종 목록" id="list">
+      <div className="kinds" role="group" aria-label="업종 종류">
+        {KINDS.map(({ k, label }) => (
+          <button
+            key={k}
+            type="button"
+            className="kind"
+            aria-pressed={kind === k}
+            onClick={() => {
+              setKind(k);
+              setRoot("");
+            }}
+          >
+            {label} <b>{kindCount[k]}</b>
+          </button>
+        ))}
+      </div>
       <div className="overview">
         <div className="overview-head">
           <p className="overview-title">
-            <span className="ov-label">지금까지 살펴본 업종</span>
+            <span className="ov-label">
+              {kind === "store" ? "가게·서비스 창업 업종" : kind === "product" ? "제품 브랜드 업종" : "지금까지 살펴본 업종"}
+            </span>
             <span className="ov-num">
-              <CountUp to={rows.length} />개
+              <CountUp to={kindRows.length} />개
             </span>
           </p>
           <p className="ov-sub">
@@ -132,11 +180,11 @@ export default function Explorer({ rows, updatedAt, week }: { rows: Row[]; updat
             )}
           </p>
         </div>
-        <div className="grad" aria-hidden style={gradStyle(counts, rows.length)}>
+        <div className="grad" aria-hidden style={gradStyle(counts, kindRows.length)}>
           {(["open", "contested", "locked"] as Tier[]).map((t) =>
             counts[t] ? (
               <span key={t} className="grad-seg" style={{ flexGrow: counts[t] }}>
-                {Math.round((counts[t] / rows.length) * 100)}%
+                {Math.round((counts[t] / kindRows.length) * 100)}%
               </span>
             ) : null,
           )}
@@ -187,7 +235,7 @@ export default function Explorer({ rows, updatedAt, week }: { rows: Row[]; updat
       </div>
 
       <ol
-        key={`${tier}-${root}-${sort}-${hideLow}`}
+        key={`${kind}-${tier}-${root}-${sort}-${hideLow}`}
         className={filtered ? "ledger ledger-anim" : "ledger"}
         aria-label={`업종 ${shown.length}개`}
       >
@@ -238,7 +286,27 @@ export default function Explorer({ rows, updatedAt, week }: { rows: Row[]; updat
           </li>
           );
         })}
-        {shown.length === 0 && <li className="empty">조건에 맞는 업종이 없어요. 검색어나 분야를 바꿔 보세요.</li>}
+        {shown.length === 0 && (
+          <li className="empty">
+            조건에 맞는 업종이 없어요. 검색어나 분야를 바꿔 보세요.
+            {kind !== "all" && (
+              <>
+                {" "}
+                <button
+                  type="button"
+                  className="link-button"
+                  onClick={() => {
+                    setKind("all");
+                    setRoot("");
+                    setTier("all");
+                  }}
+                >
+                  전체 종류에서 찾기
+                </button>
+              </>
+            )}
+          </li>
+        )}
       </ol>
 
       <CompareTray
