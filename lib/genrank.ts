@@ -3,6 +3,7 @@ import "server-only"; // 이 파일이 브라우저 코드에 섞이면 빌드�
 import type { CategoryLite, MatrixRow, Surface } from "./opportunity";
 import * as sample from "./sample-data";
 import { GenRankError } from "./errors";
+import { geoOf } from "./region-geo";
 
 /**
  * GenRank.com API v2 호출 (서버 전용)
@@ -65,7 +66,7 @@ type RegionRaw = {
   leaves?: { key: string; published: boolean; weeks_measured: number }[];
 };
 
-export type RegionOption = { slug: string; name: string; sido: string; level: "sido" | "sigungu" | string };
+export type RegionOption = { slug: string; name: string; sido: string; level: "sido" | "sigungu" | string; geo: [number, number] | null };
 
 /** 이 업종의 지역 질문이 공개된 지역 목록. 시·도 이름순, 시·도 다음에 그 안의 시·군·구 */
 export async function getRegionsFor(leaf: string): Promise<RegionOption[]> {
@@ -77,7 +78,7 @@ export async function getRegionsFor(leaf: string): Promise<RegionOption[]> {
     if (!(r.leaves ?? []).some((l) => l.key === leaf && l.published)) continue;
     const parent = r.parent_id ? byId.get(r.parent_id) : undefined;
     const sido = r.level === "sido" ? r.name_ko : (parent?.name_ko ?? "");
-    out.push({ slug: r.slug, name: r.level === "sido" ? r.name_ko : `${sido} ${r.name_ko}`.trim(), sido, level: r.level });
+    out.push({ slug: r.slug, name: r.level === "sido" ? r.name_ko : `${sido} ${r.name_ko}`.trim(), sido, level: r.level, geo: geoOf(r.slug, sido) });
   }
   return out.sort((a, b) => a.sido.localeCompare(b.sido, "ko") || (a.level === "sido" ? -1 : b.level === "sido" ? 1 : a.name.localeCompare(b.name, "ko")));
 }
