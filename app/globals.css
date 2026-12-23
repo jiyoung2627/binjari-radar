@@ -555,3 +555,107 @@ main { animation: fade-in 260ms ease-out both; }
 .ledger-head { font-size: 14.5px; font-weight: 600; color: #3d4a45; }
 /* 업종 수 숫자를 아주 조금 아래로 */
 .ov-num { position: relative; top: 5px; }
+/* 측정 주 표시 */
+.d-meta { margin: 10px 0 0; font-size: 13.5px; color: var(--sub); line-height: 1.55; }
+.ov-sub b { font-weight: 600; color: var(--ink); }
+
+/* ---------- 업종 비교 ---------- */
+.entry { display: grid; grid-template-columns: minmax(0, 1fr) 76px; align-items: center; column-gap: 12px; }
+.ledger-head { padding-right: 92px; }
+.entry-picked > a { background: var(--band); }
+.cmp-toggle {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  height: 34px; padding: 0 10px; border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: 13.5px; font-weight: 600; color: var(--open-ink);
+  background: var(--paper); border: 1px solid #b4bfbb;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 120ms ease;
+}
+.cmp-toggle:hover:not(:disabled) { border-color: var(--open-ink); background: var(--open-soft); }
+.cmp-toggle[aria-pressed="true"] { background: var(--open-ink); border-color: var(--open-ink); color: #fff; }
+.cmp-toggle:active:not(:disabled) { transform: scale(0.95); }
+.cmp-toggle:disabled { opacity: 0.38; cursor: not-allowed; }
+.cmp-toggle:focus-visible, .cmp-go:focus-visible, .cmp-clear:focus-visible, .cmp-chips button:focus-visible { outline: 2px solid var(--open-ink); outline-offset: 2px; }
+
+/* 아래에 붙는 비교함 */
+@keyframes tray-up { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+.cmp-tray { position: sticky; bottom: 14px; z-index: 20; margin: 18px 0 0; animation: tray-up 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.cmp-tray-in {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  padding: 12px 12px 12px 18px; border-radius: var(--r-md);
+  background: var(--ink); color: #fff; box-shadow: 0 10px 30px rgba(23, 32, 29, 0.22);
+}
+.cmp-count { margin: 0; font-size: 14px; color: #cfe3db; white-space: nowrap; }
+.cmp-count b { color: #fff; font-size: 16px; }
+.cmp-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; flex: 1; min-width: 0; }
+.cmp-chips li { display: inline-flex; align-items: center; gap: 2px; padding: 4px 4px 4px 11px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); font-size: 14px; font-weight: 600; }
+.cmp-chips button { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border: 0; border-radius: 999px; background: transparent; color: #cfe3db; cursor: pointer; }
+.cmp-chips button:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
+.cmp-chips button svg { width: 12px; height: 12px; }
+.cmp-actions { display: flex; gap: 6px; margin-left: auto; }
+.cmp-clear, .cmp-go { font: inherit; font-size: 14.5px; font-weight: 600; border: 0; border-radius: 999px; min-height: 40px; padding: 0 16px; cursor: pointer; transition: transform 120ms ease, background-color 160ms ease; }
+.cmp-clear { background: transparent; color: #cfe3db; }
+.cmp-clear:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
+.cmp-go { background: var(--open); color: var(--ink); }
+.cmp-go:hover:not(:disabled) { background: #a6e2cd; }
+.cmp-go:active:not(:disabled), .cmp-clear:active { transform: scale(0.96); }
+.cmp-go:disabled { background: rgba(255, 255, 255, 0.16); color: #cfe3db; cursor: default; }
+
+/* 비교 창 */
+.cmp-verdict { margin: 18px 0 20px; padding: 16px 18px; border-radius: var(--r-sm); background: var(--open-soft); color: #0a5c46; font-size: 16px; font-weight: 600; line-height: 1.6; }
+.cmp-scroll { overflow-x: auto; }
+.cmp-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.cmp-table th, .cmp-table td { padding: 14px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 1.5; }
+.cmp-table tbody th { width: 26%; font-size: 14px; font-weight: 600; color: var(--sub); }
+.cmp-table thead th { border-bottom: 2px solid var(--ink); }
+.cmp-table thead td { border-bottom: 2px solid var(--ink); }
+.cmp-name { display: block; font-family: "IBM Plex Sans KR", var(--font-body, sans-serif); font-size: 18px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.35; margin-bottom: 6px; }
+.cmp-best { background: linear-gradient(var(--open-soft), transparent 70%); }
+.cmp-times { display: block; font-size: 30px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 8px; }
+.cmp-table .seats { max-width: 200px; }
+.cmp-sub { display: block; margin-top: 3px; font-size: 13.5px; color: var(--sub); }
+.cmp-table .tag-low { margin-left: 6px; }
+.cmp-links td { border-bottom: 0; padding-top: 16px; }
+.cmp-more { display: inline-flex; align-items: center; min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid #b4bfbb; font-size: 14px; font-weight: 600; color: var(--ink); text-decoration: none; transition: background-color 160ms ease, border-color 160ms ease; }
+.cmp-more:hover { background: var(--open-soft); border-color: var(--open-ink); }
+.cmp-note { margin: 18px 0 0; font-size: 13px; color: var(--sub); line-height: 1.6; }
+
+@media (max-width: 640px) {
+  .entry { grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; }
+  .cmp-toggle { height: 32px; padding: 0 9px; font-size: 13px; }
+  .cmp-tray { bottom: 10px; }
+  .cmp-tray-in { padding: 10px 10px 10px 14px; gap: 8px 10px; }
+  .cmp-actions { width: 100%; }
+  .cmp-go { flex: 1; }
+  .cmp-table { min-width: calc(110px + var(--cols, 3) * 120px); }
+  .cmp-table tbody th { width: 110px; font-size: 13px; }
+  .cmp-table th, .cmp-table td { padding: 12px 8px; font-size: 14px; }
+  .cmp-name { font-size: 16px; }
+  .cmp-times { font-size: 24px; }
+  .cmp-verdict { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) { .cmp-tray { animation: none; } }
+/* 비교 보완: 담은 줄 전체에 색, 담음 버튼은 마우스를 올려도 진하게 */
+.entry-picked { background: var(--band); }
+.entry-picked > a { background: transparent; }
+.cmp-toggle[aria-pressed="true"]:hover { background: #0a5c46; border-color: #0a5c46; color: #fff; }
+.entry { padding-right: 4px; }
+
+@media (max-width: 640px) {
+  /* 비교함: 개수, 담은 업종(가로로 넘김), 버튼 순서로 */
+  .cmp-tray-in { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .cmp-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .cmp-chips li { flex: none; }
+  /* 비교 창: 항목 이름을 한 줄로 두고 그 아래에 업종별 값을 나란히 */
+  .cmp-table, .cmp-table thead, .cmp-table tbody { display: block; min-width: 0; }
+  .cmp-table tr { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); column-gap: 10px; border-bottom: 1px solid var(--line); padding: 12px 0; }
+  .cmp-table thead tr { border-bottom: 2px solid var(--ink); padding-top: 0; }
+  .cmp-table th, .cmp-table td, .cmp-table thead th, .cmp-table thead td { border: 0; padding: 0; width: auto; }
+  .cmp-table thead td:first-child, .cmp-links td:first-child { display: none; }
+  .cmp-table tbody th { grid-column: 1 / -1; width: auto; margin-bottom: 6px; font-size: 13px; }
+  .cmp-best { background: none; }
+  .cmp-table .seats { display: none; }
+  .cmp-links { border-bottom: 0 !important; }
+  .cmp-more { padding: 0 12px; }
+}
+.cmp-table th, .cmp-table td { white-space: normal; overflow-wrap: anywhere; }
+.cmp-table thead .tag { margin-left: 0; }

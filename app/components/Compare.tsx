@@ -1,0 +1,199 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef } from "react";
+import type { Row } from "@/lib/data";
+import { TIER_LABEL, timesInTen, timesText } from "@/lib/opportunity";
+import { weekLabel } from "@/lib/week";
+import CloseIcon from "./CloseIcon";
+import Seats from "./Seats";
+
+export const MAX_COMPARE = 3;
+
+/** 1등과 2등의 차이를 말로 */
+function gapText(r: Row) {
+  const gap = timesInTen(r.leaderRate) - timesInTen(r.secondRate);
+  if (gap <= 0) return "1등과 2등이 엇비슷해요";
+  if (gap === 1) return "1등이 2등보다 조금 앞서요";
+  return `1등이 2등보다 ${gap}번 더 추천돼요`;
+}
+
+/** 고른 업종 중 1등 쏠림이 가장 적은 곳을 한 문장으로 */
+function verdict(rows: Row[]) {
+  const sorted = [...rows].sort((a, b) => a.leaderRate - b.leaderRate);
+  const best = sorted[0];
+  const next = sorted[1];
+  if (!best || !next) return "";
+  if (timesInTen(best.leaderRate) === timesInTen(next.leaderRate))
+    return `'${best.name}', '${next.name}' 두 업종은 1등 쏠림이 엇비슷해요. 아래에서 2등과의 차이와 AI들의 의견을 같이 보세요.`;
+  return `고른 업종 중에서는 '${best.name}'의 1등 쏠림이 가장 적어요. 10번 중 ${timesText(best.leaderRate)}이라, 새 가게가 AI 추천에 들어갈 자리가 가장 넓어요.`;
+}
+
+/** 아래에 붙어 있는 비교함: 담은 업종과 "나란히 비교하기" 버튼 */
+export function CompareTray({
+  picked,
+  onRemove,
+  onClear,
+  onOpen,
+}: {
+  picked: Row[];
+  onRemove: (key: string) => void;
+  onClear: () => void;
+  onOpen: () => void;
+}) {
+  if (picked.length === 0) return null;
+  return (
+    <div className="cmp-tray" role="region" aria-label="비교할 업종">
+      <div className="cmp-tray-in">
+        <p className="cmp-count">
+          비교할 업종 <b>{picked.length}</b>/{MAX_COMPARE}
+        </p>
+        <ul className="cmp-chips">
+          {picked.map((r) => (
+            <li key={r.key}>
+              <span>{r.name}</span>
+              <button type="button" onClick={() => onRemove(r.key)} aria-label={`${r.name} 빼기`}>
+                <CloseIcon />
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className="cmp-actions">
+          <button type="button" className="cmp-clear" onClick={onClear}>
+            비우기
+          </button>
+          <button type="button" className="cmp-go" onClick={onOpen} disabled={picked.length < 2}>
+            {picked.length < 2 ? "하나 더 담아 주세요" : "나란히 비교하기"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** 고른 업종 2~3개를 같은 기준으로 나란히 보여주는 창 */
+export function CompareDialog({
+  open,
+  rows,
+  week,
+  onClose,
+}: {
+  open: boolean;
+  rows: Row[];
+  week: string | null;
+  onClose: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+    document.documentElement.classList.toggle("no-scroll", open);
+  }, [open]);
+
+  const best = rows.length ? [...rows].sort((a, b) => a.leaderRate - b.leaderRate)[0] : null;
+
+  return (
+    <dialog
+      ref={ref}
+      className="sheet sheet-wide"
+      aria-labelledby="cmp-title"
+      onClose={onClose}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      {open && rows.length >= 2 && (
+        <div className="sheet-inner">
+          <div className="sheet-head">
+            <h2 id="cmp-title">업종 나란히 비교</h2>
+            <button type="button" className="sheet-close" onClick={onClose}>
+              <CloseIcon />
+              닫기
+            </button>
+          </div>
+
+          <p className="cmp-verdict">{verdict(rows)}</p>
+
+          <div className="cmp-scroll">
+            <table className="cmp-table" style={{ "--cols": rows.length } as React.CSSProperties}>
+              <thead>
+                <tr>
+                  <td />
+                  {rows.map((r) => (
+                    <th key={r.key} scope="col" className={best && r.key === best.key ? "cmp-best" : undefined}>
+                      <span className="cmp-name">{r.name}</span>
+                      <span className={`tag tag-${r.tier}`}>{TIER_LABEL[r.tier]}</span>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">AI에게 10번 물었을 때 1등 브랜드 추천</th>
+                  {rows.map((r) => (
+                    <td key={r.key}>
+                      <b className={`cmp-times idx-${r.tier}`}>{timesText(r.leaderRate)}</b>
+                      <Seats rate={r.leaderRate} label={`10번 중 1등 브랜드 추천 ${timesText(r.leaderRate)}`} />
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <th scope="row">1등과 2등의 차이</th>
+                  {rows.map((r) => (
+                    <td key={r.key}>
+                      {gapText(r)}
+                      <span className="cmp-sub">
+                        1등 {timesText(r.leaderRate)}, 2등 {timesText(r.secondRate)}
+                      </span>
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <th scope="row">같은 1등을 가장 많이 추천한 AI</th>
+                  {rows.map((r) => (
+                    <td key={r.key}>
+                      {r.aiCount}곳 중 <b>{r.agree}곳</b>
+                      <span className="cmp-sub">{r.agree * 2 <= r.aiCount ? "AI마다 1등이 달라요" : "AI 대부분이 같은 1등을 꼽아요"}</span>
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <th scope="row">GenRank.com이 살펴본 브랜드</th>
+                  {rows.map((r) => (
+                    <td key={r.key}>{r.brands}개</td>
+                  ))}
+                </tr>
+                <tr>
+                  <th scope="row">AI에게 물은 질문</th>
+                  {rows.map((r) => (
+                    <td key={r.key}>
+                      {r.questions}개{r.lowData && <span className="tag tag-low">데이터 적음</span>}
+                    </td>
+                  ))}
+                </tr>
+                <tr className="cmp-links">
+                  <td />
+                  {rows.map((r) => (
+                    <td key={r.key}>
+                      <Link href={`/c/${encodeURIComponent(r.key)}`} scroll={false} onClick={onClose} className="cmp-more">
+                        자세히 보기
+                      </Link>
+                    </td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p className="cmp-note">
+            출처: GenRank.com{week ? `, ${weekLabel(week)} 데이터` : ""}. 횟수와 단계, 비교 문장은 이 서비스가 계산했어요. 이 창의 주소를
+            보내면 같은 비교를 다른 사람도 볼 수 있어요.
+          </p>
+        </div>
+      )}
+    </dialog>
+  );
+}

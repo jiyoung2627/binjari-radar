@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getRows, type Row } from "@/lib/data";
+import { getRows, latestWeek, type Row } from "@/lib/data";
 import { TIER_LABEL, timesText, type Tier } from "@/lib/opportunity";
 import Explorer from "./components/Explorer";
 import Seats from "./components/Seats";
@@ -135,7 +135,7 @@ export default function Home() {
       {rows.length === 0 ? (
         <p className="empty">업종 지표를 계산하고 있어요. 매일 아침 자동으로 채워지니 내일 다시 와 주세요.</p>
       ) : (
-        <Explorer rows={rows} updatedAt={updatedAt} />
+        <Explorer rows={rows} updatedAt={updatedAt} week={latestWeek(rows)} />
       )}
     </>
   );
