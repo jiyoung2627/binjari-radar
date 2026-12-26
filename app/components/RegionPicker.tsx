@@ -56,6 +56,9 @@ export default function RegionPicker({
     status: "idle",
   });
   const asked = useRef(0);
+  // 다시 시도 버튼, 오래 걸릴 때 안내
+  const [retry, setRetry] = useState(0);
+  const [slow, setSlow] = useState(false);
   // 불러온 지역의 경쟁 상황: 지도에 색으로 칠한다
   const [tiers, setTiers] = useState<Record<string, Tier>>({});
   // 데이터 없는 지역 핀을 눌렀을 때 알려 주기
@@ -91,7 +94,12 @@ export default function RegionPicker({
     if (!region) return;
     const id = ++asked.current;
     setState({ status: "loading" });
-    fetch(`/api/region?leaf=${encodeURIComponent(leaf)}&region=${encodeURIComponent(region)}`)
+    setSlow(false);
+    // 5초가 넘으면 기다리는 중이라고 알리고, 15초가 넘으면 멈추고 다시 시도하게 한다
+    const ctrl = new AbortController();
+    const slowTimer = setTimeout(() => id === asked.current && setSlow(true), 5000);
+    const stopTimer = setTimeout(() => ctrl.abort(), 15000);
+    fetch(`/api/region?leaf=${encodeURIComponent(leaf)}&region=${encodeURIComponent(region)}`, { signal: ctrl.signal })
       .then(async (r) => {
         const body = await r.json().catch(() => ({}));
         if (id !== asked.current) return;
@@ -102,8 +110,26 @@ export default function RegionPicker({
           if (t) setTiers((x) => ({ ...x, [region]: t }));
         }
       })
-      .catch(() => id === asked.current && setState({ status: "error", error: "인터넷 연결을 확인하고 다시 골라 주세요." }));
-  }, [leaf, region]);
+      .catch((e) => {
+        if (id !== asked.current) return;
+        setState({
+          status: "error",
+          error:
+            e?.name === "AbortError"
+              ? "응답이 너무 늦어 멈췄어요. GenRank.com이 잠시 바쁠 수 있어요."
+              : "지역 결과를 받지 못했어요. 인터넷 연결을 확인해 주세요.",
+        });
+      })
+      .finally(() => {
+        clearTimeout(slowTimer);
+        clearTimeout(stopTimer);
+        if (id === asked.current) setSlow(false);
+      });
+    return () => {
+      clearTimeout(slowTimer);
+      clearTimeout(stopTimer);
+    };
+  }, [leaf, region, retry]);
 
   const d = state.data;
   const m = d?.metrics;
@@ -165,7 +191,10 @@ export default function RegionPicker({
             {!region && "핀을 누르면 그 지역을 골라요. 지역을 고르면 그 지역에서 AI가 추천한 가게들이 동그라미로 지도에 나와요."}
             <span className="touch-only"> 휴대폰에서는 두 손가락으로 지도를 키우거나 줄여요.</span>
             {region && shops.status === "loading" && "이 지역에서 AI가 추천한 가게의 위치를 찾는 중이에요…"}
-            {region && shops.status === "done" && (
+            {region && shops.status === "done" && shops.list.length === 0 && "이 지역은 AI가 추천한 가게 목록이 아직 없어서 지도에 동그라미가 없어요."}
+            {region && shops.status === "done" && shops.list.length > 0 && !shops.list.some((x) => x.place) &&
+              "AI가 추천한 가게의 위치를 카카오 장소 검색에서 찾지 못했어요. 아래 순위에서 '위치 보기'로 확인해 보세요."}
+            {region && shops.status === "done" && shops.list.some((x) => x.place) && (
               <>
                 동그라미가 이 지역에서 AI가 추천한 가게예요. 클수록 자주 추천됐고, 누르면 순위와 주소가 나와요. (찾은 가게{" "}
                 {shops.list.filter((s) => s.place).length}/{shops.list.length}곳, 가게 위치: 카카오 장소 검색)
@@ -179,8 +208,22 @@ export default function RegionPicker({
 
       <div className="region-out" aria-live="polite">
         {state.status === "idle" && <p className="region-hint">지역을 고르면 그 지역에서 물은 결과를 바로 불러와요.</p>}
-        {state.status === "loading" && <p className="region-hint">지역 결과를 불러오는 중이에요…</p>}
-        {state.status === "error" && <p className="region-hint region-err">{state.error}</p>}
+        {state.status === "loading" && (
+          <div className="region-loading" role="status">
+            <span className="region-skel" aria-hidden>
+              <i /><i /><i />
+            </span>
+            {slow ? "조금 오래 걸리고 있어요. GenRank.com에서 이 지역 결과를 받아 오는 중이에요…" : "지역 결과를 불러오는 중이에요…"}
+          </div>
+        )}
+        {state.status === "error" && (
+          <p className="region-hint region-err">
+            {state.error}{" "}
+            <button type="button" className="link-button" onClick={() => setRetry((n) => n + 1)}>
+              다시 시도
+            </button>
+          </p>
+        )}
         {state.status === "done" && d && !m && <p className="region-hint">이 지역은 아직 판단할 만큼 답변이 모이지 않았어요.</p>}
         {state.status === "done" && d && m && (
           <div className="region-card">

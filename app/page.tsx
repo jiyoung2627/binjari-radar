@@ -7,6 +7,7 @@ import SeatKey from "./components/SeatKey";
 import HeroBackdrop from "./components/HeroBackdrop";
 import HeroSearch from "./components/HeroSearch";
 import HeroHelp from "./components/HeroHelp";
+import Discoveries from "./components/Discoveries";
 
 const TIER_RANGE: Record<Tier, string> = {
   open: "추천 10번 중 1등 0~2번: 1등도 드물게 추천돼요",
@@ -141,6 +142,8 @@ export default function Home() {
           )}
         </HeroHelp>
       </section>
+
+      {rows.length > 0 && <Discoveries rows={rows} week={latestWeek(rows)} />}
 
       {rows.length === 0 ? (
         <p className="empty">업종 지표를 계산하고 있어요. 자동으로 채워지니 잠시 뒤에 다시 와 주세요.</p>

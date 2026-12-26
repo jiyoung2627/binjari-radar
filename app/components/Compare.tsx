@@ -11,6 +11,7 @@ import CloseIcon from "./CloseIcon";
 import Seats from "./Seats";
 import CopyLink from "./CopyLink";
 import { useBackToClose } from "./useBackToClose";
+import SaveButton from "./SaveButton";
 
 export const MAX_COMPARE = 3;
 
@@ -149,6 +150,21 @@ export function CompareDialog({
             순서는 ① 1등 쏠림이 적을수록 ② AI마다 꼽는 1등이 갈릴수록 ③ 1등과 2등이 붙어 있을수록 앞에 둬요.
           </p>
           <CopyLink label="이 비교 링크 복사" />
+
+          {ranked[0] && (
+            <div className="cmp-next" aria-label="다음 할 일">
+              <p className="cmp-next-h">다음 할 일: 1순위 &lsquo;{ranked[0].row.name}&rsquo;부터 확인해 보세요</p>
+              <div className="cmp-next-actions">
+                <Link href={`/c/${encodeURIComponent(ranked[0].row.key)}`} scroll={false} onClick={onClose} className="jump-link">
+                  {ranked[0].row.regions > 0 ? "열어서 우리 동네 결과 보기" : "열어서 자세히 보기"}
+                </Link>
+                <SaveButton categoryKey={ranked[0].row.key} t={timesInTen(ranked[0].row.leaderRate)} week={ranked[0].row.week} />
+                <a className="next-ext" href="https://bigdata.sbiz.or.kr" target="_blank" rel="noopener noreferrer">
+                  실제 상권은 소상공인365에서
+                </a>
+              </div>
+            </div>
+          )}
 
           <div className="cmp-scroll">
             <table className="cmp-table" style={{ "--cols": rows.length } as React.CSSProperties}>

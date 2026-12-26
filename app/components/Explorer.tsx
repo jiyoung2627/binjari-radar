@@ -11,6 +11,7 @@ import CountUp from "./CountUp";
 import { weekLabel } from "@/lib/week";
 import { CompareDialog, CompareTray, MAX_COMPARE } from "./Compare";
 import { searchRows } from "@/lib/search";
+import SavedStrip from "./SavedStrip";
 
 type Sort = "mix" | "open" | "locked" | "data" | "change";
 
@@ -131,6 +132,21 @@ export default function Explorer({ rows, updatedAt, week }: { rows: Row[]; updat
   const togglePick = (key: string) =>
     setPicked((p) => (p.includes(key) ? p.filter((k) => k !== key) : p.length >= MAX_COMPARE ? p : [...p, key]));
 
+  // 업종 창의 "이 업종 비교에 담기": 빼지는 않고 담기만 한다. 결과를 창에 알려 준다
+  useEffect(() => {
+    const on = (e: Event) => {
+      const key = (e as CustomEvent<string>).detail;
+      if (!byKey.has(key)) return;
+      setPicked((p) => {
+        const ok = p.includes(key) || p.length < MAX_COMPARE;
+        setTimeout(() => window.dispatchEvent(new CustomEvent("binjari:picked", { detail: { key, ok } })), 0);
+        return ok && !p.includes(key) ? [...p, key] : p;
+      });
+    };
+    window.addEventListener("binjari:pick", on);
+    return () => window.removeEventListener("binjari:pick", on);
+  }, [byKey]);
+
   // 상세 페이지의 "빈자리 많은 업종 보기" 링크(?tier=open)로 들어오면 그 단계만 보여준다
   // 비교 주소(?cmp=a,b)로 들어오면 그 업종들을 담고 비교 창을 연다
   const [ready, setReady] = useState(false);
@@ -145,11 +161,28 @@ export default function Explorer({ rows, updatedAt, week }: { rows: Row[]; updat
     const keys = (sp.get("cmp") ?? "").split(",").filter((k) => byKey.has(k)).slice(0, MAX_COMPARE);
     if (keys.length) setPicked(keys);
     if (keys.length >= 2) setCmpOpen(true);
+    // 업종 창에서 담고 첫 화면으로 돌아온 경우: 이번 방문 동안 담아 둔 업종을 되살린다
+    if (!keys.length) {
+      try {
+        const kept = JSON.parse(window.sessionStorage.getItem("binjari:picked") ?? "[]");
+        if (Array.isArray(kept)) setPicked(kept.filter((k) => typeof k === "string" && byKey.has(k)).slice(0, MAX_COMPARE));
+      } catch {
+        /* 저장이 막힌 브라우저 */
+      }
+    }
     setReady(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // 담은 업종을 주소에 적어 두어, 주소를 보내면 같은 비교를 볼 수 있게 한다 (홈 화면에서만)
+  useEffect(() => {
+    if (!ready) return;
+    try {
+      window.sessionStorage.setItem("binjari:picked", JSON.stringify(picked));
+    } catch {
+      /* 저장이 막힌 브라우저 */
+    }
+  }, [picked, ready]);
   useEffect(() => {
     if (!ready || window.location.pathname !== "/") return;
     const url = new URL(window.location.href);
@@ -202,6 +235,14 @@ export default function Explorer({ rows, updatedAt, week }: { rows: Row[]; updat
 
   return (
     <section aria-label="업종 목록" id="list">
+      <SavedStrip
+        rows={rows}
+        week={week}
+        onCompare={(keys) => {
+          setPicked(keys);
+          setCmpOpen(true);
+        }}
+      />
       <div className="kinds" role="group" aria-label="업종 종류">
         {KINDS.map(({ k, label }) => (
           <button
@@ -300,7 +341,7 @@ export default function Explorer({ rows, updatedAt, week }: { rows: Row[]; updat
       <div className="list-intro">
         <p>
           <b>AI 추천 현황</b>은 AI가 이 업종을 10번 추천할 때 1등 브랜드가 나온 만큼 칸이 찬 그림이에요. 칸이 적게 찰수록
-          다른 가게에 기회가 많아서 <b>경쟁 상황</b>이 &lsquo;빈자리 많음&rsquo;에 가까워요. 고민 중인 업종이 여럿이면 오른쪽 <b>비교</b>를 눌러 2~3개를 나란히 볼 수 있어요.
+          다른 가게에 기회가 많아서 <b>경쟁 상황</b>이 &lsquo;빈자리 많음&rsquo;에 가까워요. 고민 중인 업종이 여럿이면 오른쪽 <b>비교</b>를 눌러 2~3개를 나란히 볼 수 있고, 그 아래 <b>원본</b>을 누르면 GenRank.com 업종 페이지가 열려요.
         </p>
         <SeatKey />
       </div>
@@ -337,6 +378,7 @@ export default function Explorer({ rows, updatedAt, week }: { rows: Row[]; updat
               </span>
               <span className={`c-idx r verdict idx-${r.tier}`}>{TIER_LABEL[r.tier]}</span>
             </Link>
+            <div className="entry-side">
             <button
               type="button"
               className="cmp-toggle"
@@ -355,6 +397,16 @@ export default function Explorer({ rows, updatedAt, week }: { rows: Row[]; updat
               </svg>
               {on ? "담음" : "비교"}
             </button>
+            <a
+              className="entry-src"
+              href={`https://www.genrank.com/ko-kr/c/${encodeURIComponent(r.key)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${r.name} GenRank.com 원본 페이지 (새 창)`}
+            >
+              원본
+            </a>
+            </div>
           </li>
           );
         })}

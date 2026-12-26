@@ -10,6 +10,8 @@ import Seats from "../../components/Seats";
 import { weekLabel } from "@/lib/week";
 import { josa } from "@/lib/josa";
 import { getRows } from "@/lib/data";
+import SaveButton from "../../components/SaveButton";
+import PickButton from "../../components/PickButton";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
@@ -80,14 +82,25 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
     return (
       <>
         <p className="crumb"><Link href="/">업종 목록으로</Link></p>
-        <div className="error">{friendlyError(e)}</div>
+        <div className="error">
+          {friendlyError(e)}{" "}
+          <a href={`/c/${encodeURIComponent(key)}`}>다시 불러오기</a>
+        </div>
       </>
     );
   }
 
   const { detail, rankings, matrix, questions, citations } = data;
   // 지난주 대비 변화는 매주 저장해 둔 계산값에서 가져온다
-  const stored = getRows().rows.find((r) => r.key === key);
+  const allRows = getRows().rows;
+  const stored = allRows.find((r) => r.key === key);
+  // 같은 분야에서 1등 쏠림이 이 업종보다 적은 업종 (다음 할 일: 비슷한 업종과 견주어 보기)
+  const siblings = stored
+    ? allRows
+        .filter((r) => r.key !== key && r.parent === stored.parent && !r.lowData && r.leaderRate < stored.leaderRate)
+        .sort((a, b) => a.leaderRate - b.leaderRate)
+        .slice(0, 3)
+    : [];
   // 지역 질문이 있는 업종이면 "우리 동네에서는?"을 보여준다 (지역 목록은 하루 1번만 불러옴)
   const allRegions = await getAllRegionsFor(key).catch(() => []);
   // 지역 데이터가 하나라도 있으면 "우리 동네" 구역을 보여 준다 (지도에는 데이터 없는 지역도 회색으로)
@@ -157,6 +170,7 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
                 우리 동네 지도로 보기
               </JumpButton>
             )}
+            {m && <SaveButton categoryKey={key} t={timesInTen(m.leaderRate)} week={rankings.week_start ?? null} />}
             <CopyLink label="이 업종 링크 복사" />
           </div>
         </div>
@@ -202,6 +216,72 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
               <BrowseTier tier="open">빈자리 많은 업종 둘러보기</BrowseTier>
             </p>
           )}
+        </section>
+      )}
+
+      {m && (
+        <section className="block next" aria-labelledby="next-title">
+          <h2 id="next-title">다음 할 일</h2>
+          <p className="desc">경쟁 상황을 봤다면, 이 순서로 이어서 확인해 보세요.</p>
+          <ol className="next-steps">
+            <li>
+              <p className="next-h">우리 동네로 좁혀 보기</p>
+              {regions.length > 0 ? (
+                <>
+                  <p className="next-b">같은 업종도 지역마다 AI 추천이 몰리는 정도가 달라요. 창업할 지역을 골라 전국과 비교해 보세요.</p>
+                  <JumpButton to="region">우리 동네 지도로 가기</JumpButton>
+                </>
+              ) : (
+                <p className="next-b">이 업종은 GenRank.com에 아직 지역별 질문이 없어요. 전국 결과를 기준으로 보세요.</p>
+              )}
+            </li>
+            <li>
+              <p className="next-h">비슷한 업종과 견주어 보기</p>
+              {siblings.length > 0 ? (
+                <>
+                  <p className="next-b">같은 {stored?.parent} 분야에서 1등 쏠림이 이 업종보다 적은 곳이에요.</p>
+                  <ul className="next-sibs">
+                    {siblings.map((r) => (
+                      <li key={r.key}>
+                        <Link href={`/c/${encodeURIComponent(r.key)}`} scroll={false}>
+                          {r.name}
+                        </Link>
+                        <span className={`idx-${r.tier}`}>{TIER_LABEL[r.tier]}</span>
+                        <span className="next-cap">{seatCaption(r.leaderRate)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : (
+                <p className="next-b">같은 분야에서 이 업종보다 1등 쏠림이 적은 곳은 없어요. 다른 분야와 나란히 비교해 보세요.</p>
+              )}
+              <PickButton categoryKey={key} />
+            </li>
+            <li>
+              <p className="next-h">저장해 두고 다음 주에 다시 보기</p>
+              <p className="next-b">GenRank.com 데이터는 매주 새로 나와요. 저장해 두면 첫 화면 &lsquo;내 관심 업종&rsquo;에서 달라진 점을 먼저 보여 줘요.</p>
+              <SaveButton categoryKey={key} t={timesInTen(m.leaderRate)} week={rankings.week_start ?? null} />
+            </li>
+            {citations && citations.domains.length > 0 && (
+              <li>
+                <p className="next-h">AI가 참고하는 곳에 가게 알리기</p>
+                <p className="next-b">
+                  AI는 답할 때 {citations.domains.slice(0, 2).map((d) => d.domain).join(", ")} 같은 사이트를 가장 많이 참고했어요. 문을 열면 이런 곳에 가게
+                  정보와 후기를 먼저 올려 두세요.
+                </p>
+                <JumpButton to="sources">AI가 참고한 사이트 보기</JumpButton>
+              </li>
+            )}
+            <li>
+              <p className="next-h">실제 상권도 함께 확인하기</p>
+              <p className="next-b">
+                빈자리 레이더는 AI 추천만 봐요. 유동인구, 매출, 점포 수 같은 실제 상권 정보는 소상공인시장진흥공단의 소상공인365에서 확인할 수 있어요.
+              </p>
+              <a className="next-ext" href="https://bigdata.sbiz.or.kr" target="_blank" rel="noopener noreferrer">
+                소상공인365 빅데이터 상권분석 열기
+              </a>
+            </li>
+          </ol>
         </section>
       )}
 
@@ -290,7 +370,7 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
       </section>
 
       {citations && citations.domains.length > 0 && (
-        <section className="block">
+        <section className="block" id="sources">
           <h2>
             AI가 참고한 사이트<a className="who-made who-link" href={genrankUrl} target="_blank" rel="noopener noreferrer">GenRank.com 원본 보기</a>
           </h2>
