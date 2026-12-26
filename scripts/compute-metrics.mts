@@ -38,6 +38,9 @@ type Entry = {
   week?: string;
   /** 지역 질문이 공개된 지역 수 (0이면 지역별로 볼 수 없음) */
   regions?: number;
+  /** 지난 측정 주의 1등 추천률과 그 주 (새 주로 다시 계산할 때 옮겨 둔다) */
+  prevRate?: number;
+  prevWeek?: string;
   computedAt: string;
 };
 type File = { version: 1; language: "ko"; updatedAt: string; categories: Record<string, Entry> };
@@ -168,6 +171,14 @@ async function main() {
         delete file.categories[t.key];
       } else {
         const r = (x: number) => Math.round(x * 1000) / 1000;
+        // 지난주 값: 새 주로 바뀌었으면 직전 값을 옮겨 두고, 같은 주를 다시 계산하면 있던 지난주 값을 그대로 둔다
+        const old = file.categories[t.key];
+        const prev =
+          old && week && old.week && old.week !== week
+            ? { prevRate: old.leaderRate, prevWeek: old.week }
+            : old?.prevWeek
+              ? { prevRate: old.prevRate, prevWeek: old.prevWeek }
+              : {};
         file.categories[t.key] = {
           name: t.name,
           parent: t.parent,
@@ -182,6 +193,7 @@ async function main() {
           agree: metrics.agree,
           ...(week ? { week } : {}),
           ...(regionList ? { regions: regionCount.get(t.key) ?? 0 } : {}),
+          ...prev,
           computedAt: new Date().toISOString(),
         };
       }

@@ -5,10 +5,11 @@ import RegionPicker from "../../components/RegionPicker";
 import CopyLink from "../../components/CopyLink";
 import JumpButton from "../../components/JumpButton";
 import BrowseTier from "../../components/BrowseTier";
-import { TIER_LABEL, seatCaption, consensusOf, isLowData, metricsFromMatrix, tierOf, timesInTen, timesText, MIN_TRIALS, type Tier } from "@/lib/opportunity";
+import { TIER_LABEL, seatCaption, changeText, consensusOf, isLowData, metricsFromMatrix, tierOf, timesInTen, timesText, MIN_TRIALS, type Tier } from "@/lib/opportunity";
 import Seats from "../../components/Seats";
 import { weekLabel } from "@/lib/week";
 import { josa } from "@/lib/josa";
+import { getRows } from "@/lib/data";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
@@ -85,6 +86,8 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
   }
 
   const { detail, rankings, matrix, questions, citations } = data;
+  // 지난주 대비 변화는 매주 저장해 둔 계산값에서 가져온다
+  const stored = getRows().rows.find((r) => r.key === key);
   // 지역 질문이 있는 업종이면 "우리 동네에서는?"을 보여준다 (지역 목록은 하루 1번만 불러옴)
   const allRegions = await getAllRegionsFor(key).catch(() => []);
   // 지역 데이터가 하나라도 있으면 "우리 동네" 구역을 보여 준다 (지도에는 데이터 없는 지역도 회색으로)
@@ -163,6 +166,11 @@ export default async function CategoryDetail({ categoryKey: key, inModal = false
             <b className={tier ? `idx-${tier}` : ""}>{tier ? TIER_LABEL[tier] : ""}</b>
             <Seats rate={m.leaderRate} label={seatCaption(m.leaderRate)} />
             <span className="seat-cap">AI 추천 현황: {seatCaption(m.leaderRate)}</span>
+            {stored?.change != null && (
+              <span className={stored.change > 0 ? "chg chg-up" : stored.change < 0 ? "chg chg-down" : "chg"}>
+                {changeText(stored.change)}
+              </span>
+            )}
           </div>
         )}
       </header>

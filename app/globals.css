@@ -972,3 +972,13 @@ a.who-made:hover { background: var(--open-soft); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .touch-only { display: none; }
 @media (pointer: coarse) { .touch-only { display: inline; } }
+
+/* 지난주 대비 변화 */
+.chg { display: block; margin-top: 3px; font-size: 12.5px; font-weight: 600; color: var(--sub); white-space: nowrap; }
+.chg-down { color: var(--open-ink); }
+.chg-up { color: var(--locked-ink); }
+.chg-down::before { content: "▼ "; font-size: 9px; vertical-align: 1px; }
+.chg-up::before { content: "▲ "; font-size: 9px; vertical-align: 1px; }
+.score .chg { grid-area: auto; }
+.ov-sub b.idx-open { color: var(--open-ink); }
+.ov-sub b.idx-locked { color: var(--locked-ink); }

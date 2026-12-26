@@ -227,3 +227,10 @@ export function eligibleCategories(cats: CategoryLite[]): Eligible[] {
   }
   return out;
 }
+
+/** 지난주 대비 변화 문장: +면 1등 쏠림이 커진 것(새 가게에는 불리), -면 줄어든 것 */
+export function changeText(change: number | null): string {
+  if (change === null) return "";
+  if (change === 0) return "지난주와 같아요";
+  return change > 0 ? `지난주보다 1등 ${change}번 늘었어요` : `지난주보다 1등 ${-change}번 줄었어요`;
+}

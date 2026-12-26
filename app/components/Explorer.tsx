@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { Row } from "@/lib/data";
-import { TIER_LABEL, seatCaption, type Tier } from "@/lib/opportunity";
+import { TIER_LABEL, changeText, seatCaption, type Tier } from "@/lib/opportunity";
 import Seats from "./Seats";
 import MethodButton from "./MethodButton";
 import SeatKey from "./SeatKey";
@@ -12,7 +12,7 @@ import { weekLabel } from "@/lib/week";
 import { CompareDialog, CompareTray, MAX_COMPARE } from "./Compare";
 import { searchRows } from "@/lib/search";
 
-type Sort = "mix" | "open" | "locked" | "data";
+type Sort = "mix" | "open" | "locked" | "data" | "change";
 
 /** 글자로 정한 섞기 씨앗 (서버와 브라우저가 같은 순서를 만들게) */
 function seedFrom(text: string) {
@@ -118,6 +118,11 @@ export default function Explorer({ rows, updatedAt, week }: { rows: Row[]; updat
     };
   }, []);
 
+  // 지난주 대비: 1등 쏠림이 줄어든(새 가게에 유리해진) 업종과 커진 업종 수
+  const hasChange = kindRows.some((r) => r.change !== null);
+  const down = kindRows.filter((r) => (r.change ?? 0) < 0).length;
+  const up = kindRows.filter((r) => (r.change ?? 0) > 0).length;
+
   // 비교: 담은 업종 키(순서 유지), 비교 창 열림
   const [picked, setPicked] = useState<string[]>([]);
   const [cmpOpen, setCmpOpen] = useState(false);
@@ -168,6 +173,8 @@ export default function Explorer({ rows, updatedAt, week }: { rows: Row[]; updat
     );
     // 검색어가 있으면 잘 맞는 순서로 (흔히 쓰는 말도 찾음)
     if (q.trim()) return searchRows(base, q);
+    if (sort === "change")
+      return [...base].sort((a, b) => Math.abs(b.change ?? 0) - Math.abs(a.change ?? 0) || (a.change ?? 0) - (b.change ?? 0));
     if (sort === "mix") return shuffled(base, shuffleSeed);
     const list = [...base];
     list.sort((a, b) =>
@@ -226,6 +233,16 @@ export default function Explorer({ rows, updatedAt, week }: { rows: Row[]; updat
               <>
                 GenRank.com <b>{weekLabel(week)}</b> 데이터 기준이에요.
                 {oldCount > 0 && <> 그중 {oldCount}개 업종은 아직 지난 데이터라 매일 차례로 바뀌어요.</>}
+                {hasChange && (down > 0 || up > 0) && (
+                  <>
+                    {" "}
+                    지난주보다 1등 쏠림이 <b className="idx-open">줄어든 업종 {down}개</b>, <b className="idx-locked">커진 업종 {up}개</b>
+                    예요.{" "}
+                    <button type="button" className="link-button" onClick={() => setSort("change")}>
+                      바뀐 업종 먼저 보기
+                    </button>
+                  </>
+                )}
               </>
             ) : (
               <>출처: GenRank.com. 새 주 데이터가 나오면 자동으로 다시 계산해요.</>
@@ -272,6 +289,7 @@ export default function Explorer({ rows, updatedAt, week }: { rows: Row[]; updat
           <option value="open">빈자리 많은 순</option>
           <option value="locked">빈자리 적은 순</option>
           <option value="data">데이터 많은 순</option>
+          {hasChange && <option value="change">지난주보다 많이 바뀐 순</option>}
         </select>
         <label className="check">
           <input type="checkbox" checked={hideLow} onChange={(e) => setHideLow(e.target.checked)} />
@@ -313,6 +331,9 @@ export default function Explorer({ rows, updatedAt, week }: { rows: Row[]; updat
               <span className="c-seats">
                 <Seats rate={r.leaderRate} label={seatCaption(r.leaderRate)} />
                 <span className="seat-cap">{seatCaption(r.leaderRate)}</span>
+                {r.change !== null && r.change !== 0 && (
+                  <span className={r.change > 0 ? "chg chg-up" : "chg chg-down"}>{changeText(r.change)}</span>
+                )}
               </span>
               <span className={`c-idx r verdict idx-${r.tier}`}>{TIER_LABEL[r.tier]}</span>
             </Link>

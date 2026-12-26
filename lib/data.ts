@@ -3,7 +3,7 @@ import "server-only";
 import metricsFile from "../data/metrics.json";
 import { isSampleMode } from "./genrank";
 import * as sample from "./sample-data";
-import { indexOf, isLowData, metricsFromMatrix, tierOf, type Tier } from "./opportunity";
+import { indexOf, isLowData, metricsFromMatrix, tierOf, timesInTen, type Tier } from "./opportunity";
 
 /**
  * 목록 화면용 데이터.
@@ -30,6 +30,9 @@ export type Row = {
   week: string | null;
   /** 지역별로 볼 수 있는 지역 수 */
   regions: number;
+  /** 지난주보다 '추천 10번 중 1등' 횟수가 얼마나 바뀌었나 (+면 쏠림이 커짐). 지난주 값이 없으면 null */
+  change: number | null;
+  prevWeek: string | null;
 };
 
 type Stored = {
@@ -46,6 +49,8 @@ type Stored = {
   agree: number;
   week?: string;
   regions?: number;
+  prevRate?: number;
+  prevWeek?: string;
   computedAt: string;
 };
 
@@ -66,6 +71,8 @@ const toRow = (key: string, s: Stored): Row => ({
   lowData: isLowData(s),
   week: s.week ?? null,
   regions: s.regions ?? 0,
+  change: s.prevWeek && typeof s.prevRate === "number" ? timesInTen(s.leaderRate) - timesInTen(s.prevRate) : null,
+  prevWeek: s.prevWeek ?? null,
 });
 
 /** 목록 전체의 측정 주: 저장된 업종 중 가장 최근 주 */
@@ -92,6 +99,9 @@ export function getRows(): { rows: Row[]; updatedAt: string | null } {
             brands: c.brands,
             week: "2026-12-13",
             regions: 4,
+            // 샘플: 지난주 값도 그럴듯하게
+            prevRate: Math.max(0, m.leaderRate + ((c.key.length % 5) - 2) * 0.1),
+            prevWeek: "2026-12-06",
             computedAt: "",
           }),
         );

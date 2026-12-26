@@ -94,3 +94,13 @@ describe("eligibleCategories", () => {
     expect(e[0]).toMatchObject({ parent: "뷰티 및 미용 서비스", root: "서비스", regionalQuestions: 73 });
   });
 });
+
+import { changeText } from "./opportunity";
+describe("changeText", () => {
+  it("지난주 대비 변화를 말로", () => {
+    expect(changeText(null)).toBe("");
+    expect(changeText(0)).toBe("지난주와 같아요");
+    expect(changeText(2)).toBe("지난주보다 1등 2번 늘었어요");
+    expect(changeText(-1)).toBe("지난주보다 1등 1번 줄었어요");
+  });
+});
