@@ -8,6 +8,7 @@ import HeroBackdrop from "./components/HeroBackdrop";
 import HeroSearch from "./components/HeroSearch";
 import HeroHelp from "./components/HeroHelp";
 import Discoveries from "./components/Discoveries";
+import { computeInsights } from "@/lib/insights";
 
 const TIER_RANGE: Record<Tier, string> = {
   open: "추천 10번 중 1등 0~2번: 1등도 드물게 추천돼요",
@@ -72,7 +73,10 @@ export default function Home() {
           </div>
         </div>
 
-        <HeroSearch items={rows.map(({ key, name, parent, tier, leaderRate }) => ({ key, name, parent, tier, leaderRate }))} />
+        <HeroSearch
+          items={rows.map(({ key, name, parent, tier, leaderRate, lowData }) => ({ key, name, parent, tier, leaderRate, lowData }))}
+          exampleKey={computeInsights(rows).pairs[0]?.locked.key}
+        />
 
         <HeroHelp>
           {examples.length > 0 && (
